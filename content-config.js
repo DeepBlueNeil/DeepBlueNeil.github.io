@@ -1,169 +1,720 @@
-// Edit this file to add, remove, or change dashboard facts, vocabulary, and quotes.
+// Briefing calendar content: facts, vocabulary and quotes.
 window.DASH_CONTENT = {
-    facts: [
-            "Honey never spoils. You could eat 3,000-year-old honey.",
-            "Octopuses have three hearts and blue blood.",
-            "Bananas are berries, but strawberries aren't.",
-            "A day on Venus is longer than a year on Venus.",
-            "Wombat poop is cube-shaped to stop it from rolling away.",
-            "You can't hum while holding your nose.",
-            "There are more stars in the universe than grains of sand on Earth.",
-            "Sloths can hold their breath longer than dolphins (up to 40 mins).",
-            "The Eiffel Tower grows 15 cm in summer due to thermal expansion.",
-            "A group of flamingos is called a 'flamboyance'.",
-            "The shortest war in history lasted 38 minutes (Britain vs Zanzibar).",
-            "The moon has moonquakes caused by Earth's gravitational pull.",
-            "Cows have best friends and get stressed when separated.",
-            "The unicorn is the national animal of Scotland.",
-            "Sea otters hold hands when sleeping to keep from drifting apart.",
-            "The total weight of ants on Earth once equaled the total weight of humans.",
-            "A cloud typically weighs around 1.1 million pounds.",
-            "Giraffe tongues can be 20 inches long and are dark purple.",
-            "Humans share 60% of their DNA with bananas.",
-            "The longest time between two twins being born is 87 days.",
-            "During your lifetime, you will produce enough saliva to fill two swimming pools.",
-            "The smell of cut grass is a plant distress call.",
-            "Kangaroos cannot walk backwards.",
-            "A snail can sleep for three years.",
-            "The fingerprints of a koala are so indistinguishable from humans that they have on occasion been confused at a crime scene.",
-            "It is impossible to lick your own elbow.",
-            "The heart of a blue whale is so large that a human could swim through the arteries.",
-            "A single bolt of lightning contains enough energy to cook 100,000 pieces of toast.",
-            "The average person walks the equivalent of three times around the world in a lifetime.",
-            "Polar bear skin is black, and their fur is actually clear, not white.",
-            "Butterflies taste with their feet.",
-            "A jiffy is an actual unit of time: 1/100th of a second.",
-            "The electric chair was invented by a dentist.",
-            "A rhinoceros' horn is made of hair (keratin).",
-            "The oldest 'your mom' joke was discovered on a 3,500 year old Babylonian tablet.",
-            "So far, two diseases have successfully been eradicated: smallpox and rinderpest.",
-            "The Great Wall of China is not visible from space with the naked eye.",
-            "A cockroach can live for weeks without its head.",
-            "The world's oldest wooden wheel has been around for more than 5,000 years.",
-            "Sudan has more pyramids than any country in the world.",
-            "The circulatory system is more than 60,000 miles long.",
-            "There are more lifeforms living on your skin than there are people on the planet.",
-            "The average person spends 6 months of their lifetime waiting on a red light to turn green.",
-            "It takes 8 minutes and 20 seconds for light to travel from the Sun to the Earth.",
-            "Sharks have been around longer than trees.",
-            "You burn more calories sleeping than you do watching television.",
-            "The eye of an ostrich is bigger than its brain.",
-            "A shrimp's heart is in its head.",
-            "People are the only animals that have chins.",
-            "A bolt of lightning is five times hotter than the surface of the sun.",
-            "The wood frog can hold its pee for up to eight months.",
-            "Tigers have striped skin, not just striped fur.",
-            "A baby puffin is called a puffling.",
-            "The national anthem of Spain has no words.",
-            "There are 293 ways to make change for a dollar.",
-            "Almonds are a member of the peach family.",
-            "An 11-year-old boy accidentally invented ice pops.",
-            "The letters J and Q do not appear on the Periodic Table.",
-            "Bees can fly higher than Mount Everest.",
-            "Cats have 32 muscles in each ear.",
-            "A crocodile cannot stick its tongue out.",
-            "Every minute, 2,000 thunderstorms are happening on Earth.",
-            "The average person has 10,000 taste buds.",
-            "If you could drive to the sun at 60 mph, it would take 176 years.",
-            "Owls are the only birds that can see the color blue.",
-            "The average human brain contains around 78% water.",
-            "Spiders recycle their webs by eating them.",
-            "The Hawaiian alphabet has only 13 letters.",
-            "Most toilets flush in E flat.",
-            "Dragonflies have 6 legs but cannot walk.",
-            "An octopus will eat its own arms if it gets really hungry.",
-            "Peanuts are not nuts, they are legumes.",
-            "The longest English word without a vowel is 'rhythms'.",
-            "Venus is the only planet that rotates clockwise.",
-            "Apples float because they are 25% air.",
-            "The average golf ball has 336 dimples.",
-            "The first alarm clock could only ring at 4 a.m.",
-            "Birds don't urinate.",
-            "A blue whale's tongue weighs as much as an elephant.",
-            "Camels have three eyelids to protect themselves from the blowing sand.",
-            "The dot over the letter 'i' is called a tittle.",
-            "Earth is the only planet not named after a god.",
-            "Fingernails grow nearly 4 times faster than toenails.",
-            "Goats have rectangular pupils.",
-            "Hot water will turn into ice faster than cold water (Mpemba effect).",
-            "It takes about 4,000 years for a photon to travel from the core of the sun to the surface.",
-            "Koalas sleep up to 22 hours a day.",
-            "Money isn't made of paper, it's made of cotton and linen.",
-            "No number before 1,000 contains the letter A.",
-            "One quarter of your bones are in your feet.",
-            "Rubber bands last longer when refrigerated.",
-            "Some worms will eat themselves if they can't find any food.",
-            "The average person dreams 1,460 times a year.",
-            "The bat is the only mammal that can fly.",
-            "The bullfrog is the only animal that never sleeps.",
-            "The giant squid has the largest eyes in the world.",
-            "The human brain is the fattest organ in the body.",
-            "The king of hearts is the only king without a mustache.",
-            "The longest recorded flight of a chicken is 13 seconds.",
-            "The strongest muscle in the body is the tongue.",
-            "There are 31,557,600 seconds in a year.",
-            "Thomas Edison was afraid of the dark.",
-            "Women blink nearly twice as much as men.",
-            "You are born with 300 bones, but by the time you are an adult you only have 206.",
-            "You can't kill yourself by holding your breath.",
-            "Your heart beats over 100,000 times a day.",
-            "Antarctica is the only continent without a time zone.",
-            "Bananas are curved because they grow towards the sun.",
-            "Coca-Cola would be green if coloring weren't added.",
-            "DNA is a fire retardant.",
-            "Every year, the Moon moves 3.8cm away from Earth."
-        ],
-
-    vocabulary: [
-        { word: "Serendipity", type: "noun", def: "The occurrence of events by chance in a happy or beneficial way.", ex: "It was pure serendipity that we met." },
-        { word: "Petrichor", type: "noun", def: "A pleasant smell that frequently accompanies the first rain after a long period of warm, dry weather.", ex: "She inhaled the petrichor deeply." },
-        { word: "Ephemeral", type: "adj", def: "Lasting for a very short time.", ex: "Fashions are ephemeral, changing with every season." },
-        { word: "Luminous", type: "adj", def: "Full of or shedding light; bright or shining.", ex: "The luminous moon lit up the path." },
-        { word: "Sonder", type: "noun", def: "The realization that each random passerby is living a life as vivid and complex as your own.", ex: "He felt a moment of sonder watching the crowd." },
-        { word: "Vellichor", type: "noun", def: "The strange wistfulness of used bookstores.", ex: "The old shop was filled with vellichor." },
-        { word: "Apricity", type: "noun", def: "The warmth of the sun in winter.", ex: "They enjoyed the apricity on the snowy porch." },
-        { word: "Ineffable", type: "adj", def: "Too great or extreme to be expressed or described in words.", ex: "The beauty of the sunset was ineffable." }
+    "facts": [
+        "A day on Venus, measured by one rotation, lasts longer than its year.",
+        "Octopuses have three hearts and copper-based blue blood.",
+        "Sharks existed before the earliest trees.",
+        "Sunlight takes about eight minutes and twenty seconds to reach Earth.",
+        "The Moon moves about 3.8 centimetres farther from Earth each year.",
+        "Saturn is less dense than liquid water on average.",
+        "Mars has a volcano called Olympus Mons, nearly three times the height of Mount Everest above sea level.",
+        "A teaspoon of neutron star material would have an enormous mass, roughly a billion tonnes.",
+        "Sound cannot travel through the vacuum of space.",
+        "Mercury completes an orbit of the Sun in about 88 Earth days.",
+        "The Sun contains about 99.8 percent of the mass of our solar system.",
+        "Uranus rotates on its side compared with most other planets.",
+        "A solar eclipse can occur only at new moon.",
+        "Earth's inner core is solid despite its extremely high temperature.",
+        "The International Space Station orbits Earth roughly every 90 minutes.",
+        "Water expands when it freezes, which is why ice floats.",
+        "Lightning can heat the surrounding air to around 30,000 degrees Celsius.",
+        "Glass is an amorphous solid, not a slowly flowing liquid at room temperature.",
+        "Sound travels faster through water than through air.",
+        "A rainbow is actually part of a circle; the ground usually hides the rest.",
+        "Diamonds and graphite are both forms of carbon.",
+        "Pure water is a poor conductor of electricity compared with salty water.",
+        "A compass points towards magnetic north, not exactly geographic north.",
+        "Metal railway tracks expand when they warm up.",
+        "The smell after rain on dry ground is called petrichor.",
+        "A bolt of lightning can strike the same place more than once.",
+        "The human body has more than 200 bones in adulthood.",
+        "The smallest bones in your body are found in your middle ear.",
+        "Your cornea has no blood vessels and receives oxygen partly from the air.",
+        "The left lung is smaller than the right to make room for the heart.",
+        "Your skin is the largest organ in your body.",
+        "Red blood cells carry oxygen using a protein called haemoglobin.",
+        "The human brain itself has no pain receptors.",
+        "Your fingerprints begin forming before you are born.",
+        "Butterflies can taste using receptors on their feet.",
+        "Wombats produce cube-shaped droppings.",
+        "Goats have horizontal, rectangular pupils.",
+        "Polar bears have black skin beneath their translucent fur.",
+        "A group of flamingos is sometimes called a flamboyance.",
+        "A baby puffin is called a puffling.",
+        "Bats are the only mammals capable of sustained powered flight.",
+        "Tigers have stripes on their skin as well as their fur.",
+        "Some frogs survive winter with part of their body water frozen.",
+        "Crows can recognise individual human faces.",
+        "Honeybees communicate the location of food using a waggle dance.",
+        "Some turtles can absorb oxygen through specialised tissues near their cloaca.",
+        "Axolotls can regenerate entire limbs.",
+        "An elephant's trunk contains no bones.",
+        "A giraffe has seven neck vertebrae, just like a human.",
+        "Male seahorses carry developing young in a brood pouch.",
+        "Some species of shark can detect weak electrical signals from prey.",
+        "A platypus lays eggs and produces milk.",
+        "Penguins live naturally in the Southern Hemisphere, including near the equator.",
+        "Some spiders travel through the air using silk threads.",
+        "A narwhal's tusk is actually an elongated tooth.",
+        "Ants use chemical trails to guide other members of their colony.",
+        "A chameleon's colour changes can help communicate and regulate temperature.",
+        "The kiwi has nostrils near the tip of its bill.",
+        "Kākāpō are flightless, nocturnal parrots native to New Zealand.",
+        "Tuatara belong to an ancient reptile lineage distinct from lizards.",
+        "Kea are alpine parrots known for their curiosity and problem-solving ability.",
+        "New Zealand has native frogs that do not produce the familiar croaking calls of many other frogs.",
+        "Pounamu is a Māori name for several types of treasured greenstone.",
+        "The Southern Alps are still being uplifted by tectonic forces.",
+        "Lake Taupō occupies a large volcanic caldera.",
+        "The silver fern gets its name from the pale underside of its fronds.",
+        "New Zealand has no native land snakes.",
+        "The Pacific Ocean is larger than all Earth's land area combined.",
+        "Antarctica is the largest desert on Earth, because it receives very little precipitation.",
+        "The deepest known ocean trench is the Mariana Trench.",
+        "Africa lies in all four geographic hemispheres.",
+        "The Andes form the longest continental mountain range.",
+        "The equator passes through South America, Africa and Asia.",
+        "Mount Everest's summit contains rocks that formed beneath an ancient sea.",
+        "Iceland lies across the boundary between two tectonic plates.",
+        "Most of Earth's fresh water is stored in ice and glaciers.",
+        "Bananas are botanical berries, but strawberries are not.",
+        "Peanuts are legumes, related to peas and beans.",
+        "Pineapples develop from many flowers that fuse into one fruit.",
+        "Vanilla comes from the fruit of an orchid.",
+        "A potato is a modified underground stem, not a root.",
+        "Bamboo belongs to the grass family.",
+        "Tree rings can reveal information about past growing conditions.",
+        "Some seeds can remain dormant for decades before germinating.",
+        "Fungi are more closely related to animals than to plants.",
+        "The oxygen released during photosynthesis comes from water molecules.",
+        "The first known writing systems appeared more than 5,000 years ago.",
+        "Ancient Romans used concrete in buildings that still stand today.",
+        "The printing press with movable metal type was used in Korea before Gutenberg's press in Europe.",
+        "The first successful powered aeroplane flight by the Wright brothers lasted 12 seconds.",
+        "The first artificial satellite was Sputnik 1, launched in 1957.",
+        "The first computer mouse prototype had a wooden shell.",
+        "The word alphabet comes from the Greek letters alpha and beta.",
+        "The dot above a lowercase i or j is called a tittle.",
+        "The word robot comes from a Czech word associated with forced labour.",
+        "The modern Olympic Games first took place in Athens in 1896.",
+        "A palindrome reads the same forwards and backwards, ignoring spacing and punctuation.",
+        "An octagon has eight sides, and its interior angles add up to 1,080 degrees.",
+        "Zero is an even number.",
+        "A Möbius strip has just one continuous side and one boundary edge.",
+        "A prime number has exactly two positive divisors.",
+        "There are infinitely many prime numbers.",
+        "A triangle is rigid when its three side lengths are fixed, which makes triangles useful in bridges.",
+        "A gear train can trade rotational speed for torque.",
+        "Fibre-optic cables transmit information using light.",
+        "A GPS receiver estimates its position using timing signals from satellites.",
+        "A QR code can still be readable when some of its pattern is damaged.",
+        "A refrigerator moves heat from inside its compartment to the surrounding room.",
+        "A solar panel converts light directly into electricity through the photovoltaic effect.",
+        "Noise-cancelling headphones use sound waves to reduce unwanted sound.",
+        "A battery stores chemical energy that can be converted into electrical energy."
     ],
-
-    quotes: [
-            { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
-            { text: "It always seems impossible until it is done.", author: "Nelson Mandela" },
-            { text: "Act as if what you do makes a difference. It does.", author: "William James" },
-            { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
-            { text: "Happiness depends upon ourselves.", author: "Aristotle" },
-            { text: "You are enough just as you are.", author: "Meghan Markle" },
-            { text: "The best time to plant a tree was 20 years ago. The second best time is now.", author: "Chinese Proverb" },
-            { text: "Everything you’ve ever wanted is on the other side of fear.", author: "George Addair" },
-            { text: "Hardships often prepare ordinary people for an extraordinary destiny.", author: "C.S. Lewis" },
-            { text: "Believe in yourself and all that you are.", author: "Christian D. Larson" },
-            { text: "The only limit to our realization of tomorrow will be our doubts of today.", author: "Franklin D. Roosevelt" },
-            { text: "It is never too late to be what you might have been.", author: "George Eliot" },
-            { text: "You must be the change you wish to see in the world.", author: "Mahatma Gandhi" },
-            { text: "Stay hungry, stay foolish.", author: "Steve Jobs" },
-            { text: "Do not let what you cannot do interfere with what you can do.", author: "John Wooden" },
-            { text: "I have not failed. I've just found 10,000 ways that won't work.", author: "Thomas A. Edison" },
-            { text: "A journey of a thousand miles begins with a single step.", author: "Lao Tzu" },
-            { text: "If you can dream it, you can do it.", author: "Walt Disney" },
-            { text: "The best way to predict the future is to create it.", author: "Peter Drucker" },
-            { text: "Everything you can imagine is real.", author: "Pablo Picasso" },
-            { text: "Tough times never last, but tough people do.", author: "Robert H. Schuller" },
-            { text: "Keep your face always toward the sunshine—and shadows will fall behind you.", author: "Walt Whitman" },
-            { text: "Life is 10% what happens to us and 90% how we react to it.", author: "Charles R. Swindoll" },
-            { text: "Change your thoughts and you change your world.", author: "Norman Vincent Peale" },
-            { text: "Where there is love there is life.", author: "Mahatma Gandhi" },
-            { text: "Motivation is what gets you started. Habit is what keeps you going.", author: "Jim Ryun" },
-            { text: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
-            { text: "If opportunity doesn't knock, build a door.", author: "Milton Berle" },
-            { text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs" },
-            { text: "Success is not how high you have climbed, but how you make a positive difference to the world.", author: "Roy T. Bennett" },
-            { text: "Start where you are. Use what you have. Do what you can.", author: "Arthur Ashe" },
-            { text: "Fall seven times and stand up eight.", author: "Japanese Proverb" },
-            { text: "Don't count the days, make the days count.", author: "Muhammad Ali" },
-            { text: "You are brave, capable, and significant.", author: "Affirmation" },
-            { text: "Today is a fresh start. Embrace it.", author: "Affirmation" },
-            { text: "Small steps every day add up to big results.", author: "Affirmation" },
-            { text: "You are stronger than you know.", author: "Affirmation" },
-            { text: "Choose joy today.", author: "Affirmation" },
-            { text: "Focus on the good.", author: "Affirmation" }
-        ]
+    "vocabulary": [
+        {
+            "word": "Curiosity",
+            "type": "noun",
+            "def": "A strong desire to learn or discover something.",
+            "ex": "Her curiosity led her to investigate the strange footprints."
+        },
+        {
+            "word": "Resilience",
+            "type": "noun",
+            "def": "The ability to recover or adapt after difficulties.",
+            "ex": "He showed resilience when his first experiment failed."
+        },
+        {
+            "word": "Ingenuity",
+            "type": "noun",
+            "def": "Skill in finding clever and original solutions.",
+            "ex": "Their ingenuity turned scrap wood into a useful shelf."
+        },
+        {
+            "word": "Empathy",
+            "type": "noun",
+            "def": "The ability to understand another person's feelings.",
+            "ex": "She showed empathy when her friend felt left out."
+        },
+        {
+            "word": "Tenacity",
+            "type": "noun",
+            "def": "Determination to keep going despite difficulties.",
+            "ex": "His tenacity helped him finish the challenging puzzle."
+        },
+        {
+            "word": "Discernment",
+            "type": "noun",
+            "def": "The ability to judge things thoughtfully.",
+            "ex": "Use discernment when deciding whether a story is true."
+        },
+        {
+            "word": "Eloquent",
+            "type": "adj",
+            "def": "Able to express ideas clearly and persuasively.",
+            "ex": "Her eloquent speech made the audience listen."
+        },
+        {
+            "word": "Meticulous",
+            "type": "adj",
+            "def": "Showing great attention to detail.",
+            "ex": "He was meticulous when building the model."
+        },
+        {
+            "word": "Serendipity",
+            "type": "noun",
+            "def": "A fortunate discovery made by chance.",
+            "ex": "Finding the missing book was pure serendipity."
+        },
+        {
+            "word": "Petrichor",
+            "type": "noun",
+            "def": "The earthy smell after rain falls on dry ground.",
+            "ex": "Petrichor filled the garden after the shower."
+        },
+        {
+            "word": "Ephemeral",
+            "type": "adj",
+            "def": "Lasting for a very short time.",
+            "ex": "The morning mist was ephemeral."
+        },
+        {
+            "word": "Luminous",
+            "type": "adj",
+            "def": "Giving off or reflecting light.",
+            "ex": "A luminous moon hung above the hills."
+        },
+        {
+            "word": "Ineffable",
+            "type": "adj",
+            "def": "Too extraordinary to describe in words.",
+            "ex": "The view inspired an ineffable sense of wonder."
+        },
+        {
+            "word": "Audacious",
+            "type": "adj",
+            "def": "Bold and willing to take risks.",
+            "ex": "They proposed an audacious new design."
+        },
+        {
+            "word": "Pragmatic",
+            "type": "adj",
+            "def": "Focused on practical solutions.",
+            "ex": "We took a pragmatic approach to fixing the leak."
+        },
+        {
+            "word": "Equanimity",
+            "type": "noun",
+            "def": "Calmness and composure in a difficult situation.",
+            "ex": "She handled the unexpected change with equanimity."
+        },
+        {
+            "word": "Nuance",
+            "type": "noun",
+            "def": "A subtle difference in meaning or feeling.",
+            "ex": "He noticed the nuance in her answer."
+        },
+        {
+            "word": "Perspective",
+            "type": "noun",
+            "def": "A particular way of viewing something.",
+            "ex": "Travel gave her a new perspective."
+        },
+        {
+            "word": "Integrity",
+            "type": "noun",
+            "def": "The quality of being honest and principled.",
+            "ex": "He acted with integrity even when nobody was watching."
+        },
+        {
+            "word": "Resourceful",
+            "type": "adj",
+            "def": "Skilled at solving problems using what is available.",
+            "ex": "The resourceful team repaired the tent with spare cord."
+        },
+        {
+            "word": "Catalyst",
+            "type": "noun",
+            "def": "Something that causes or speeds up change.",
+            "ex": "The question became a catalyst for discovery."
+        },
+        {
+            "word": "Paradox",
+            "type": "noun",
+            "def": "A statement or situation that seems contradictory but may contain truth.",
+            "ex": "The idea that less can be more is a paradox."
+        },
+        {
+            "word": "Hypothesis",
+            "type": "noun",
+            "def": "A proposed explanation that can be tested.",
+            "ex": "We tested our hypothesis about plant growth."
+        },
+        {
+            "word": "Inference",
+            "type": "noun",
+            "def": "A conclusion drawn from evidence and reasoning.",
+            "ex": "The tracks supported an inference that a bird had visited."
+        },
+        {
+            "word": "Coherent",
+            "type": "adj",
+            "def": "Logical and easy to understand.",
+            "ex": "She gave a coherent explanation of the rules."
+        },
+        {
+            "word": "Adaptable",
+            "type": "adj",
+            "def": "Able to adjust to new conditions.",
+            "ex": "Being adaptable helped him learn a different game."
+        },
+        {
+            "word": "Ambiguous",
+            "type": "adj",
+            "def": "Having more than one possible meaning.",
+            "ex": "The instructions were ambiguous."
+        },
+        {
+            "word": "Conscientious",
+            "type": "adj",
+            "def": "Careful and responsible about doing things well.",
+            "ex": "The conscientious student checked her work."
+        },
+        {
+            "word": "Diligent",
+            "type": "adj",
+            "def": "Showing steady and careful effort.",
+            "ex": "His diligent practice improved his handwriting."
+        },
+        {
+            "word": "Magnanimous",
+            "type": "adj",
+            "def": "Generous and forgiving, especially towards a rival.",
+            "ex": "She was magnanimous after winning the match."
+        },
+        {
+            "word": "Tangible",
+            "type": "adj",
+            "def": "Able to be touched or clearly demonstrated.",
+            "ex": "The project produced tangible results."
+        },
+        {
+            "word": "Ubiquitous",
+            "type": "adj",
+            "def": "Present or found almost everywhere.",
+            "ex": "Smartphones have become ubiquitous."
+        },
+        {
+            "word": "Quintessential",
+            "type": "adj",
+            "def": "Representing the most typical example of something.",
+            "ex": "A beach picnic is a quintessential summer activity."
+        },
+        {
+            "word": "Voracious",
+            "type": "adj",
+            "def": "Having a very strong appetite or eagerness.",
+            "ex": "She was a voracious reader."
+        },
+        {
+            "word": "Mellifluous",
+            "type": "adj",
+            "def": "Pleasantly smooth and musical in sound.",
+            "ex": "The singer had a mellifluous voice."
+        },
+        {
+            "word": "Apricity",
+            "type": "noun",
+            "def": "The warmth of sunshine in winter; a rare word.",
+            "ex": "They enjoyed the apricity on the sheltered deck."
+        },
+        {
+            "word": "Sonder",
+            "type": "noun",
+            "def": "A modern coined word for realising that other people have complex lives of their own.",
+            "ex": "He experienced sonder while watching the busy street."
+        },
+        {
+            "word": "Solitude",
+            "type": "noun",
+            "def": "The state of being alone, often by choice.",
+            "ex": "She enjoyed the solitude of the forest walk."
+        },
+        {
+            "word": "Ebullient",
+            "type": "adj",
+            "def": "Full of energy and cheerful enthusiasm.",
+            "ex": "The team was ebullient after the performance."
+        },
+        {
+            "word": "Poignant",
+            "type": "adj",
+            "def": "Evoking a strong feeling of sadness or tenderness.",
+            "ex": "The farewell was a poignant moment."
+        },
+        {
+            "word": "Wistful",
+            "type": "adj",
+            "def": "Feeling a gentle longing for something.",
+            "ex": "He gave a wistful smile at the old photograph."
+        },
+        {
+            "word": "Idiosyncrasy",
+            "type": "noun",
+            "def": "A distinctive personal habit or characteristic.",
+            "ex": "Her habit of naming every plant was an idiosyncrasy."
+        },
+        {
+            "word": "Prolific",
+            "type": "adj",
+            "def": "Producing a large amount of something.",
+            "ex": "The prolific author wrote many books."
+        },
+        {
+            "word": "Inquisitive",
+            "type": "adj",
+            "def": "Eager to ask questions and learn.",
+            "ex": "The inquisitive child wanted to know how magnets work."
+        },
+        {
+            "word": "Fortitude",
+            "type": "noun",
+            "def": "Courage and strength during difficulty.",
+            "ex": "They showed fortitude throughout the long journey."
+        },
+        {
+            "word": "Reciprocity",
+            "type": "noun",
+            "def": "The practice of giving and receiving in return.",
+            "ex": "Reciprocity helped build trust between the neighbours."
+        },
+        {
+            "word": "Aesthetic",
+            "type": "adj",
+            "def": "Concerned with beauty or artistic appearance.",
+            "ex": "The garden had a pleasing aesthetic design."
+        },
+        {
+            "word": "Lucid",
+            "type": "adj",
+            "def": "Clear and easy to understand.",
+            "ex": "His lucid explanation made the topic approachable."
+        },
+        {
+            "word": "Iterate",
+            "type": "verb",
+            "def": "To repeat a process, often to improve its result.",
+            "ex": "We will iterate on the design after testing it."
+        },
+        {
+            "word": "Synthesis",
+            "type": "noun",
+            "def": "The combining of separate ideas into a whole.",
+            "ex": "Her report was a synthesis of several discoveries."
+        },
+        {
+            "word": "Judicious",
+            "type": "adj",
+            "def": "Showing sound and thoughtful judgement.",
+            "ex": "He made a judicious choice about spending his savings."
+        },
+        {
+            "word": "Benevolent",
+            "type": "adj",
+            "def": "Kind and wishing to help others.",
+            "ex": "The benevolent neighbour shared vegetables from her garden."
+        },
+        {
+            "word": "Reverence",
+            "type": "noun",
+            "def": "Deep respect for someone or something.",
+            "ex": "They treated the ancient forest with reverence."
+        },
+        {
+            "word": "Aplomb",
+            "type": "noun",
+            "def": "Confidence and composure in a demanding situation.",
+            "ex": "She answered the difficult question with aplomb."
+        },
+        {
+            "word": "Camaraderie",
+            "type": "noun",
+            "def": "A feeling of friendship and trust within a group.",
+            "ex": "The camping trip built camaraderie among the scouts."
+        },
+        {
+            "word": "Kaitiakitanga",
+            "type": "noun",
+            "def": "Māori concept of guardianship and care for the environment and its resources.",
+            "ex": "The group explored kaitiakitanga while restoring the stream."
+        },
+        {
+            "word": "Manaakitanga",
+            "type": "noun",
+            "def": "Māori concept of hospitality, care and respect for others.",
+            "ex": "The hosts demonstrated manaakitanga by welcoming everyone."
+        },
+        {
+            "word": "Whanaungatanga",
+            "type": "noun",
+            "def": "Māori concept of relationships, kinship and a sense of connection.",
+            "ex": "The gathering strengthened whanaungatanga within the community."
+        },
+        {
+            "word": "Perseverance",
+            "type": "noun",
+            "def": "Continued effort despite difficulty or delay.",
+            "ex": "Perseverance helped her master the new skill."
+        },
+        {
+            "word": "Wonder",
+            "type": "noun",
+            "def": "A feeling of amazement and curiosity.",
+            "ex": "The night sky filled them with wonder."
+        }
+    ],
+    "quotes": [
+        {
+            "text": "A journey of a thousand miles begins with a single step.",
+            "author": "Laozi (traditional translation)"
+        },
+        {
+            "text": "Know thyself.",
+            "author": "Ancient Greek maxim"
+        },
+        {
+            "text": "The unexamined life is not worth living.",
+            "author": "Socrates, in Plato's Apology (translation)"
+        },
+        {
+            "text": "Well done is better than well said.",
+            "author": "Benjamin Franklin"
+        },
+        {
+            "text": "Lost time is never found again.",
+            "author": "Benjamin Franklin"
+        },
+        {
+            "text": "No man is an island.",
+            "author": "John Donne"
+        },
+        {
+            "text": "Hope is the thing with feathers.",
+            "author": "Emily Dickinson"
+        },
+        {
+            "text": "Forever is composed of nows.",
+            "author": "Emily Dickinson"
+        },
+        {
+            "text": "Nothing great was ever achieved without enthusiasm.",
+            "author": "Ralph Waldo Emerson"
+        },
+        {
+            "text": "Our life is frittered away by detail. Simplify, simplify.",
+            "author": "Henry David Thoreau"
+        },
+        {
+            "text": "The secret of getting ahead is getting started.",
+            "author": "Common saying"
+        },
+        {
+            "text": "Fall seven times, stand up eight.",
+            "author": "Japanese proverb"
+        },
+        {
+            "text": "Measure twice, cut once.",
+            "author": "Traditional proverb"
+        },
+        {
+            "text": "Many hands make light work.",
+            "author": "Traditional proverb"
+        },
+        {
+            "text": "Still waters run deep.",
+            "author": "Traditional proverb"
+        },
+        {
+            "text": "Actions speak louder than words.",
+            "author": "Traditional proverb"
+        },
+        {
+            "text": "Little by little, a little becomes a lot.",
+            "author": "Traditional saying"
+        },
+        {
+            "text": "A smooth sea never made a skilled sailor.",
+            "author": "Traditional saying"
+        },
+        {
+            "text": "He aha te mea nui o te ao? He tangata, he tangata, he tangata. (What is most important? It is people.)",
+            "author": "Māori whakataukī"
+        },
+        {
+            "text": "Mā te huruhuru ka rere te manu. (With feathers, the bird can fly.)",
+            "author": "Māori whakataukī"
+        },
+        {
+            "text": "A question asked today can become a discovery tomorrow.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "You do not have to know everything to begin learning something.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Make room for the possibility that you might be wrong.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Being kind costs less than repairing the damage of unkindness.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "A mistake is information, not a final verdict.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Build habits that your future self will appreciate.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Listen to understand, not merely to answer.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "You can disagree with an idea and still respect its author.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "A useful question is worth more than a confident guess.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Do something today that makes tomorrow easier.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Courage can be quiet.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "The best apology is followed by a change in behaviour.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Comparison can distract you from your own progress.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Be curious about what you do not understand.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Make promises carefully and keep them deliberately.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "A good plan leaves room for unexpected discoveries.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Notice the small things that make an ordinary day good.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Patience is giving progress enough time to happen.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Learn the difference between being busy and being useful.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Rest is part of doing good work.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Ask for help before frustration becomes defeat.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Being wrong is an opportunity to become more accurate.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "You can be a beginner at any age.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Leave things a little better than you found them.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "A skill grows through practice, not wishing.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Choose the next useful action rather than worrying about every possible outcome.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Celebrate effort, improvement and thoughtful decisions.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Generosity includes giving someone your attention.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "A thoughtful pause can prevent an unnecessary argument.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Create something before you decide whether you are good at it.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "It is possible to be confident and still change your mind.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Take responsibility for what you can influence.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "The world becomes more interesting when you ask better questions.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Small acts of care can make a large difference.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Learn something, make something, or help someone today.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Keep your standards high and your expectations human.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "You do not need to win every conversation.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "A difficult task becomes clearer when divided into smaller steps.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Pay attention to the people who make you think, not only those who agree with you.",
+            "author": "Daily reflection"
+        },
+        {
+            "text": "Make time for the things you would miss if they disappeared.",
+            "author": "Daily reflection"
+        }
+    ]
 };
