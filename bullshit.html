@@ -1073,8 +1073,15 @@
     // (Firebase Console -> Project Settings -> Your Apps -> Web App) and enable
     // Anonymous Authentication + Firestore Database.
     // Leave as `null` when testing inside the preview environment.
-    const MANUAL_FIREBASE_CONFIG = null;
-    /* Example:
+    const MANUAL_FIREBASE_CONFIG = null;const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSy...",
+      authDomain: "bullshit-card-game-xxxx.firebaseapp.com",
+      projectId: "bullshit-card-game-xxxx",
+      storageBucket: "bullshit-card-game-xxxx.firebasestorage.app",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:abcdef123456"
+    };
+   /* Example:
     const MANUAL_FIREBASE_CONFIG = {
       apiKey: "YOUR_API_KEY",
       authDomain: "your-project.firebaseapp.com",
