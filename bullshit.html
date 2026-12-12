@@ -120,7 +120,7 @@
       background: rgba(12, 74, 42, 0.8);
     }
 
-    /* Recessed Column Frame (matches multi-panel table aesthetic) */
+    /* Recessed Column Frame */
     .table-col-frame {
       background: rgba(4, 38, 21, 0.38);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1063,16 +1063,13 @@
       </div>
     </div>
   </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ==================== GITHUB PAGES / STANDALONE CONFIG ====================
-    // When hosting on GitHub Pages, paste your own free Firebase web app config below
-    // (Firebase Console -> Project Settings -> Your Apps -> Web App) and enable
-    // Anonymous Authentication + Firestore Database.
-    // Leave as `null` when testing inside the preview environment.
     const MANUAL_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCwSNCmzW07L_9UrWFRrDWmPa41UfGajzk",
       authDomain: "bullshit-card-game.firebaseapp.com",
@@ -1081,16 +1078,6 @@
       messagingSenderId: "764827247938",
       appId: "1:764827247938:web:ee4307f0093a044915d4db"
     };
-   /* Example:
-    const MANUAL_FIREBASE_CONFIG = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "your-project.firebaseapp.com",
-      projectId: "your-project-id",
-      storageBucket: "your-project.firebasestorage.app",
-      messagingSenderId: "1234567890",
-      appId: "1:1234567890:web:abcdef123456"
-    };
-    */
 
     // ==================== CLOUD MULTIPLAYER INIT ====================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'bullshit-card-game';
@@ -1101,7 +1088,7 @@
     let unsubOpenRooms = null;
     let unsubCurrentRoom = null;
 
-    // Same-browser multi-tab bridge (allows two tabs to sync even if preview appIds differ or offline)
+    // Same-browser multi-tab bridge
     const mpChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('bullshit_card_game_mp_v1') : null;
     const cloudOpenRooms = new Map();
     const localTabRooms = new Map();
@@ -1439,7 +1426,6 @@
             label: r.label,
             plural: r.plural,
             suit: s,
-            // Persistent messy offsets for hand & pile visuals
             handRot: (Math.random() * 9 - 4.5).toFixed(1),
             handDy: (Math.random() * 8 - 4).toFixed(1),
             pileRot: (Math.random() * 28 - 14).toFixed(1),
@@ -1781,7 +1767,6 @@
       }
       const count = opponents.length;
 
-      // Dynamically scale the opponents grid up to 3x3 for 9 opponents
       if (count <= 3) {
         el.opponentsCol.className = 'lg:col-span-3 table-col-frame rounded-2xl p-3 grid grid-cols-2 lg:grid-cols-1 gap-3';
       } else if (count <= 6) {
@@ -1971,7 +1956,7 @@
       const canCallBs = Boolean(
         state.lastPlay &&
         state.lastPlay.playerId !== myIdx &&
-        (state.phase === 'reaction' || state.phase === 'playing')
+        state.phase === 'reaction'
       );
       el.btnCallBs.disabled = !canCallBs;
     }
@@ -2066,7 +2051,6 @@
       el.victoryModal.classList.add('hidden');
       el.localSetupModal.classList.add('hidden');
 
-      // Build dynamic players list (You + up to 9 AI opponents)
       state.players = [{ id: 0, name: state.playerName, isHuman: true, hand: [] }];
       for (let i = 1; i < state.playerCount; i++) {
         state.players.push({
@@ -2077,7 +2061,6 @@
         });
       }
 
-      // Deal shuffled deck evenly
       const deck = shuffle(createDeck(state.activeRanks));
       deck.forEach((card, idx) => {
         state.players[idx % state.players.length].hand.push(card);
@@ -2138,7 +2121,7 @@
       state.phase = 'playing';
       state.quickMode = false;
       state.activeRanks = FULL_RANKS;
-      state.expectedRankIdx = 7; // Eights
+      state.expectedRankIdx = 7;
       state.currentTurn = 0;
       state.selectedCardIds.clear();
       state.selectionOrder = [];
@@ -2155,7 +2138,7 @@
       state.lastPlay = {
         playerId: 2,
         cards: state.centerPile.slice(-2),
-        claimedRank: FULL_RANKS[6], // Sevens
+        claimedRank: FULL_RANKS[6],
         count: 2
       };
 
@@ -2182,7 +2165,7 @@
       clearAllTimers();
       const callerName = state.playerName || 'Preview Player';
       const accusedName = isBluff ? 'Bob' : 'Alice';
-      const claimedRank = isBluff ? FULL_RANKS[7] : FULL_RANKS[5]; // 8s or 6s
+      const claimedRank = isBluff ? FULL_RANKS[7] : FULL_RANKS[5];
       const sampleCards = isBluff
         ? [
             { value: 7, label: '7', plural: 'Sevens', suit: SUITS[1] },
@@ -2335,7 +2318,6 @@
             broadcastMpMessage({ type: 'LOCAL_JOIN_DENIED', code: msg.code, targetSeatId: msg.fromSeatId, reason: 'Room is full or already started.' });
             return;
           }
-          // Switch host room into local-tab sync mode so both tabs stay seamlessly synced
           detachRoomListener();
           state.mpTransport = 'local-tabs';
           if (!room.players.some(p => p.seatId === msg.player.seatId)) {
@@ -2435,7 +2417,6 @@
         return;
       }
 
-      // Subscribe to open rooms list (simple collection query, filtered in JS)
       detachOpenRoomsListener();
       unsubOpenRooms = onSnapshot(
         getRoomsCollection(),
@@ -2601,7 +2582,7 @@
         }
       }
 
-      // 2) Fallback: try Same-Browser Multi-Tab channel (for tabs with different preview appIds or local testing)
+      // 2) Fallback: Same-Browser Multi-Tab channel
       if (mpChannel) {
         pendingLocalJoinCode = code;
         clearTimeout(pendingLocalJoinTimer);
@@ -2866,7 +2847,6 @@
         return;
       }
 
-      // Transition from lobby modal into active game table
       el.mpModal.classList.add('hidden');
       el.menuScreen.classList.add('hidden');
       el.gameScreen.classList.remove('hidden');
@@ -3003,6 +2983,7 @@
 
         if (remaining <= 0) {
           clearReactionTimer();
+          el.btnCallBs.disabled = true;
           if (state.isHost) {
             advanceOnlineAfterReaction();
           }
@@ -3176,7 +3157,7 @@
           return;
         }
         const data = state.localHostedRoom;
-        if (!data || !data.lastPlay || (data.status !== 'reaction' && data.status !== 'playing')) return;
+        if (!data || !data.lastPlay || data.status !== 'reaction') return;
         if (callerIdx === data.lastPlay.playerId) return;
 
         const lp = data.lastPlay;
@@ -3217,7 +3198,7 @@
         const snap = await getDoc(ref);
         if (!snap.exists()) return;
         const data = snap.data();
-        if (!data.lastPlay || (data.status !== 'reaction' && data.status !== 'playing')) return;
+        if (!data.lastPlay || data.status !== 'reaction') return;
         if (callerIdx === data.lastPlay.playerId) return;
 
         const lp = data.lastPlay;
@@ -3578,7 +3559,6 @@
       el.bsRingText.textContent = String(Math.ceil(REACTION_MS / 1000));
       renderActionPanel();
 
-      // Give another AI a delayed, low-chance opportunity to call BS
       scheduleTimer(() => {
         if (state.phase !== 'reaction') return;
         const aiCaller = pickAIBullshitCaller(lastPlayerIdx);
@@ -3617,7 +3597,6 @@
       if (state.phase !== 'reaction') return;
       clearReactionTimer();
 
-      // If the player who just played has 0 cards and nobody called BS, they win!
       if (state.lastPlay) {
         const lastPlayer = state.players[state.lastPlay.playerId];
         if (lastPlayer && lastPlayer.hand.length === 0) {
@@ -3638,12 +3617,10 @@
       const candidates = state.players.filter(p => !p.isHuman && p.id !== accusedIdx);
       if (candidates.length === 0) return null;
 
-      // Scale down per-AI probability as table size grows so big tables don't spam calls
       const scale = Math.min(1, 2 / candidates.length);
 
       for (const ai of shuffle([...candidates])) {
         const heldOfRank = ai.hand.filter(c => c.value === lp.claimedRank.value).length;
-        // Impossible claim (more than 4 cards of that rank exist)
         if (heldOfRank + lp.count > 4) {
           if (Math.random() < 0.72) return ai.id;
         }
@@ -3665,7 +3642,7 @@
 
     function triggerBullshitCall(callerIdx) {
       if (state.previewMode) return;
-      if (!state.lastPlay || state.phase === 'resolving' || state.phase === 'gameover') return;
+      if (!state.lastPlay || state.phase !== 'reaction') return;
       if (callerIdx === state.lastPlay.playerId) return;
 
       clearAllTimers();
@@ -3697,7 +3674,6 @@
       const wasBluff = lp.cards.some(c => c.value !== lp.claimedRank.value);
       const pileTotal = state.centerPile.length;
 
-      // Reset reveal modal to neutral state
       el.bsModalCard.className = 'bg-gradient-to-b from-[#060a14] to-[#04070e] border-2 border-amber-400/90 rounded-2xl shadow-[0_0_40px_rgba(251,191,36,0.22)] max-w-md w-full p-6 text-center animate-pop transition-all duration-300';
       el.bsCardStage.className = 'bg-black/75 border border-slate-700/80 rounded-xl px-4 py-4 mb-3.5 min-h-[168px] flex flex-col justify-center transition-all duration-500';
       el.bsTopIcon.innerHTML = BS_ICON_WARN;
@@ -3729,7 +3705,6 @@
 
       el.bsRevealOverlay.classList.remove('hidden');
 
-      // Staggered 3D flips
       cardEls.forEach((item, idx) => {
         scheduleTimer(() => {
           item.flipCard.classList.add('flipped');
@@ -3766,7 +3741,6 @@
         el.bsPileText.innerHTML = `<span class="text-amber-400 font-bold">${escapeHtml(loser.name)}</span> takes the pile! <span class="text-amber-200/80 text-xs">(${pileTotal} ${pileTotal === 1 ? 'card' : 'cards'})</span>`;
         el.bsPileBox.className = 'opacity-100 visible min-h-[76px] rounded-xl bg-amber-950/65 border border-amber-400/90 py-3 px-4 text-xs sm:text-sm text-slate-100 font-semibold flex flex-col items-center justify-center animate-pop transition-all duration-300';
 
-        // Give the entire center pile to the loser
         loser.hand.push(...state.centerPile);
         sortHand(loser.hand);
         state.centerPile = [];
@@ -3776,7 +3750,6 @@
         scheduleTimer(() => {
           el.bsRevealOverlay.classList.add('hidden');
 
-          // If accused was innocent and already emptied their hand, they win!
           if (!wasBluff && accused.hand.length === 0) {
             endGame(accused);
             return;
