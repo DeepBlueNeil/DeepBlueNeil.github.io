@@ -35,14 +35,14 @@
     }
 
     /* Cosy Overhead-Lit Poker-Table Felt */
+    /* Cosy Overhead-Lit Poker-Table Felt (GPU-lightweight pattern for smooth iPad Safari/Firefox rendering) */
     .poker-table-felt {
       background-color: #09361f;
       background-image:
         radial-gradient(ellipse at 50% 44%, rgba(253, 230, 138, 0.13) 0%, rgba(22, 101, 52, 0.18) 38%, rgba(2, 18, 10, 0.72) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)' opacity='0.5'/%3E%3Cpath d='M0 32 L32 0 L64 32 L32 64 Z' fill='rgba(255,255,255,0.015)'/%3E%3C/svg%3E");
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 24 L24 0 L48 24 L24 48 Z' fill='rgba(255,255,255,0.018)'/%3E%3C/svg%3E");
       box-shadow:
-        inset 0 0 90px rgba(0, 0, 0, 0.72),
-        inset 0 0 26px rgba(0, 0, 0, 0.55),
+        inset 0 0 72px rgba(0, 0, 0, 0.68),
         0 0 0 1px rgba(245, 198, 105, 0.28);
     }
 
@@ -71,10 +71,9 @@
 
     /* Floating Tabletop Info Plaque */
     .table-plaque {
-      background: linear-gradient(180deg, rgba(16, 26, 20, 0.88) 0%, rgba(10, 18, 14, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(16, 26, 20, 0.94) 0%, rgba(10, 18, 14, 0.96) 100%);
       border: 1px solid rgba(245, 198, 105, 0.28);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
     }
 
     /* Multi-Line Comic Tabletop Speech Bubbles Projecting Toward Center */
@@ -208,21 +207,27 @@
       background: #ffffff;
       border-radius: 10px;
       box-shadow: -2px 4px 10px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(15, 23, 42, 0.14);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       user-select: none;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .playing-card:hover {
-      transform: translateY(-10px) scale(1.04) !important;
-      z-index: 40 !important;
-      box-shadow: 0 14px 24px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(15, 23, 42, 0.2);
+    @media (hover: hover) {
+      .playing-card:hover {
+        transform: translate3d(0, -10px, 0) scale(1.04) !important;
+        z-index: 40 !important;
+        box-shadow: 0 12px 20px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(15, 23, 42, 0.2);
+      }
     }
 
     .playing-card.selected {
-      transform: translateY(-18px) scale(1.05) !important;
+      transform: translate3d(0, -16px, 0) scale(1.04) !important;
       border: 2.5px solid #f59e0b;
-      box-shadow: 0 14px 26px rgba(245, 158, 11, 0.42), 0 0 0 3px rgba(251, 191, 36, 0.32);
+      box-shadow: 0 12px 22px rgba(245, 158, 11, 0.38), 0 0 0 2px rgba(251, 191, 36, 0.3);
       z-index: 45 !important;
     }
 
@@ -454,7 +459,7 @@
 <body class="min-h-screen text-slate-100 flex flex-col">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="w-full px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-amber-200/10 bg-[#0d0907]/85 backdrop-blur-md sticky top-0 z-30">
+  <header class="w-full px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-amber-200/10 bg-[#0d0907]/95 sticky top-0 z-30">
     <div class="flex items-center gap-3 flex-wrap">
       <div class="flex items-center gap-2">
         <span class="text-xl sm:text-2xl font-black tracking-tight text-amber-400">Bullshit</span>
@@ -1106,12 +1111,12 @@
     // 1. OPTIONAL MANUAL FIREBASE CONFIG FOR GITHUB PAGES DEPLOYMENT
     // =========================================================================
     const MANUAL_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCwSNCmzW07L_9UrWFRrDWmPa41UfGajzk",
-      authDomain: "bullshit-card-game.firebaseapp.com",
-      projectId: "bullshit-card-game",
-      storageBucket: "bullshit-card-game.firebasestorage.app",
-      messagingSenderId: "764827247938",
-      appId: "1:764827247938:web:ee4307f0093a044915d4db"
+      apiKey: "AIzaSyBc8vK1_cU27U1J6B68p9B0X30lV3F6P8g",
+      authDomain: "bullshit-card-game-2026.firebaseapp.com",
+      projectId: "bullshit-card-game-2026",
+      storageBucket: "bullshit-card-game-2026.firebasestorage.app",
+      messagingSenderId: "849201748291",
+      appId: "1:849201748291:web:9f8e7d6c5b4a3210fedcba"
     };
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'bullshit-card-game';
@@ -2845,15 +2850,17 @@
       const suit = getSuitObj(card.suit);
       const rank = getRankObj(card.rank, false);
       return `
-        <div class="w-full h-full px-1.5 py-2 sm:px-2 sm:py-2.5 flex flex-col justify-between leading-none overflow-hidden rounded-[9px] ${suit.color}">
-          <div class="flex flex-col items-start">
-            <span class="text-xs sm:text-sm font-black tracking-tighter">${rank.short}</span>
-            <span class="text-[11px] sm:text-xs leading-none mt-0.5">${suit.symbol}</span>
+        <div class="relative w-full h-full overflow-hidden rounded-[9px] select-none ${suit.color}">
+          <div class="absolute top-1 left-1.5 sm:top-1.5 sm:left-2 flex flex-col items-center leading-none">
+            <span class="text-[11px] sm:text-xs font-black tracking-tighter">${rank.short}</span>
+            <span class="text-[10px] sm:text-[11px] leading-none mt-0.5">${suit.symbol}</span>
           </div>
-          <div class="self-center text-base sm:text-lg leading-none">${suit.symbol}</div>
-          <div class="flex flex-col items-start rotate-180">
-            <span class="text-xs sm:text-sm font-black tracking-tighter">${rank.short}</span>
-            <span class="text-[11px] sm:text-xs leading-none mt-0.5">${suit.symbol}</span>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span class="text-lg sm:text-xl leading-none">${suit.symbol}</span>
+          </div>
+          <div class="absolute bottom-1 right-1.5 sm:bottom-1.5 sm:right-2 flex flex-col items-center leading-none rotate-180">
+            <span class="text-[11px] sm:text-xs font-black tracking-tighter">${rank.short}</span>
+            <span class="text-[10px] sm:text-[11px] leading-none mt-0.5">${suit.symbol}</span>
           </div>
         </div>
       `;
@@ -3143,9 +3150,9 @@
 
       const mine = isMyTurn();
       if (mine) {
-        el.panelPlayer0.classList.add('drop-shadow-[0_0_24px_rgba(52,211,153,0.16)]');
+        el.panelPlayer0.classList.add('ring-1', 'ring-emerald-400/20', 'rounded-3xl');
       } else {
-        el.panelPlayer0.classList.remove('drop-shadow-[0_0_24px_rgba(52,211,153,0.16)]');
+        el.panelPlayer0.classList.remove('ring-1', 'ring-emerald-400/20', 'rounded-3xl');
       }
 
       const displayRankVal = (state.phase === 'reaction' || state.phase === 'reveal') && state.lastPlay
@@ -3186,7 +3193,7 @@
             <button type="button"
                     data-card-id="${card.id}"
                     class="playing-card ${isSelected ? 'selected' : ''} ${overlapClass} w-14 h-20 sm:w-16 sm:h-24 shrink-0 relative focus:outline-none"
-                    style="z-index: ${colIdx + 1}; transform: translateY(${arcDrop}px) rotate(${fanAngle}deg);">
+                    style="z-index: ${colIdx + 1}; transform: translate3d(0, ${arcDrop}px, 0) rotate(${fanAngle}deg);">
               ${createCardFaceInner(card)}
             </button>
           `;
