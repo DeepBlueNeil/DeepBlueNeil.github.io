@@ -224,6 +224,11 @@
       }
     }
 
+    .playing-card.matching-rank {
+      border: 2px solid #10b981;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.34), 0 0 0 1.5px rgba(52, 211, 153, 0.45);
+    }
+
     .playing-card.selected {
       transform: translate3d(0, -16px, 0) scale(1.04) !important;
       border: 2.5px solid #f59e0b;
@@ -260,6 +265,9 @@
     /* 3D Card Flip Animation for Bullshit Reveal */
     .perspective-1000 {
       perspective: 1000px;
+      -webkit-perspective: 1000px;
+      display: inline-block;
+      flex-shrink: 0;
     }
     .flip-card-inner {
       position: relative;
@@ -267,19 +275,28 @@
       height: 100%;
       transition: transform 1.05s cubic-bezier(0.34, 1.56, 0.64, 1);
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
     }
     .flip-card-inner.flipped {
       transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
     }
     .flip-card-front, .flip-card-back {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       border-radius: 10px;
     }
+    .flip-card-front {
+      transform: rotateY(0deg);
+      -webkit-transform: rotateY(0deg);
+    }
     .flip-card-back {
       transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
     }
 
     /* Directional Card Throw Animation into Center Pile */
@@ -3149,11 +3166,6 @@
       el.humanAvatarContainer.innerHTML = renderAvatarContent(me.photo || state.playerPhoto, me.badge || state.playerBadge, me.name, 'text-[22px]');
 
       const mine = isMyTurn();
-      if (mine) {
-        el.panelPlayer0.classList.add('ring-1', 'ring-emerald-400/20', 'rounded-3xl');
-      } else {
-        el.panelPlayer0.classList.remove('ring-1', 'ring-emerald-400/20', 'rounded-3xl');
-      }
 
       const displayRankVal = (state.phase === 'reaction' || state.phase === 'reveal') && state.lastPlay
         ? state.lastPlay.claimedRank
@@ -3184,15 +3196,17 @@
       el.playerHand.innerHTML = rows.map((rowCards, rowIdx) => {
         const cardsHtml = rowCards.map((card, colIdx) => {
           const isSelected = state.selectedCardIds.has(card.id);
+          const isMatchingRank = mine && card.rank === state.requiredRank;
           const mid = (rowCards.length - 1) / 2;
           const dist = colIdx - mid;
           const fanAngle = rowCards.length > 1 ? Math.max(-9, Math.min(9, dist * 1.4)) : 0;
           const arcDrop = Math.min(10, Math.abs(dist) * 1.05);
           const overlapClass = colIdx === 0 ? '' : '-ml-3 sm:-ml-2.5';
+          const stateClass = isSelected ? 'selected' : (isMatchingRank ? 'matching-rank' : '');
           return `
             <button type="button"
                     data-card-id="${card.id}"
-                    class="playing-card ${isSelected ? 'selected' : ''} ${overlapClass} w-14 h-20 sm:w-16 sm:h-24 shrink-0 relative focus:outline-none"
+                    class="playing-card ${stateClass} ${overlapClass} w-14 h-20 sm:w-16 sm:h-24 shrink-0 relative focus:outline-none"
                     style="z-index: ${colIdx + 1}; transform: translate3d(0, ${arcDrop}px, 0) rotate(${fanAngle}deg);">
               ${createCardFaceInner(card)}
             </button>
@@ -3327,8 +3341,8 @@
              </div>`;
 
         return `
-          <div class="perspective-1000 w-20 h-[118px]">
-            <div class="flip-card-inner">
+          <div class="perspective-1000 shrink-0" style="width: 82px; height: 118px;">
+            <div class="flip-card-inner" style="width: 82px; height: 118px;">
               <div class="flip-card-front card-back flex items-center justify-center text-xs text-blue-100 font-bold">♠♥♦♣</div>
               <div data-card-back-face class="flip-card-back bg-white shadow-xl border-2 border-slate-300 transition-colors duration-1000 relative overflow-hidden">
                 ${createCardFaceInner(card)}
