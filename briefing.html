@@ -512,6 +512,8 @@
             ]
         };
 
+        const CALENDAR_REFRESH_INTERVAL = 3 * 60 * 60 * 1000; // Every 3 hours
+
         let CONFIG = {
             lat: -40.3523, 
             long: 175.6082,
@@ -524,6 +526,9 @@
             bgGenre: "nature",
             events: [ { name: "Christmas", date: "2025-12-25" } ]
         };
+
+        let lastCalendarRefresh = Date.now();
+        let pendingCalendarRefresh = false;
         
         // --- THEME & BG LOGIC ---
         function applyTheme(themeName) {
@@ -542,10 +547,23 @@
             bg.style.backgroundImage = `url('${url}')`;
         }
 
-        function updateCalendar() {
+        function updateCalendar(forceReload = false) {
             const iframe = document.getElementById('calendar-iframe');
-            if (iframe && CONFIG.calendarUrl) {
-                iframe.src = CONFIG.calendarUrl;
+            if (!iframe || !CONFIG.calendarUrl) return;
+
+            if (!forceReload && iframe.style.visibility === 'hidden') {
+                pendingCalendarRefresh = true;
+                return;
+            }
+
+            iframe.src = CONFIG.calendarUrl;
+            lastCalendarRefresh = Date.now();
+            pendingCalendarRefresh = false;
+        }
+
+        function refreshCalendarIfDue() {
+            if (Date.now() - lastCalendarRefresh >= CALENDAR_REFRESH_INTERVAL || pendingCalendarRefresh) {
+                updateCalendar(false);
             }
         }
 
@@ -600,7 +618,7 @@
                 } catch(e) { console.error("Config parse error"); }
             }
             applyTheme(CONFIG.theme || 'midnight');
-            updateCalendar(); 
+            updateCalendar(true); 
         }
 
         function openSettings() {
@@ -662,7 +680,7 @@
             
             applyTheme(CONFIG.theme);
             updateBackground(true);
-            updateCalendar();
+            updateCalendar(true);
 
             const newEvents = [];
             for(let i=0; i<3; i++) {
@@ -695,6 +713,23 @@
             document.getElementById('fact-text').textContent = fact;
         }
 
+        // Parse YYYY-MM-DD in local time instead of UTC so NZ timezone offsets never add +1 day.
+        function parseLocalDate(dateStr) {
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+            if (!match) return new Date(dateStr);
+            return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 0, 0, 0, 0);
+        }
+
+        function getCalendarDaysUntil(dateStr) {
+            const target = parseLocalDate(dateStr);
+            if (Number.isNaN(target.getTime())) return 0;
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+            const msPerDay = 1000 * 60 * 60 * 24;
+            return Math.round((target - today) / msPerDay);
+        }
+
         function updateCountdown() {
             const wrapper = document.getElementById('countdown-wrapper');
             wrapper.innerHTML = '';
@@ -707,10 +742,7 @@
             else wrapper.className = "w-full flex-1 flex flex-col justify-center px-2"; 
 
             CONFIG.events.forEach((evt, idx) => {
-                const target = new Date(evt.date);
-                const now = new Date();
-                const diff = target - now;
-                const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                const days = getCalendarDaysUntil(evt.date);
                 const displayDays = days > 0 ? days : "0";
                 const div = document.createElement('div');
                 if (count === 1) {
@@ -746,7 +778,7 @@
             document.querySelectorAll('.clock-date').forEach(el => el.textContent = dateStr);
             const h = now.getHours();
             document.getElementById('greeting').textContent = h < 12 ? "Good Morning" : (h < 18 ? "Good Afternoon" : "Good Evening");
-            if(now.getSeconds() === 0 && now.getMinutes() === 0) { updateCountdown(); }
+            updateCountdown();
         }
 
         let headerState = 0;
@@ -886,7 +918,13 @@
                 // Live embedded pages are costly to paint on a Raspberry Pi.
                 // Keep them loaded, but paint only the active centre panel.
                 const frame = el.querySelector('iframe');
-                if (frame) frame.style.visibility = index === currentIdx ? 'visible' : 'hidden';
+                if (frame) {
+                    const isVisible = index === currentIdx;
+                    frame.style.visibility = isVisible ? 'visible' : 'hidden';
+                    if (isVisible && id === 'panel-calendar' && pendingCalendarRefresh) {
+                        updateCalendar(true);
+                    }
+                }
             });
         }
 
@@ -895,17 +933,19 @@
             updateCarousel(panelIds, currentIndex); 
         }
 
-        let panelInterval, wallpaperInterval, wordInterval, headerInterval;
+        let panelInterval, wallpaperInterval, wordInterval, headerInterval, calendarInterval;
         function restartTimers() {
             if(panelInterval) clearInterval(panelInterval);
             if(wallpaperInterval) clearInterval(wallpaperInterval);
             if(wordInterval) clearInterval(wordInterval);
             if(headerInterval) clearInterval(headerInterval);
+            if(calendarInterval) clearInterval(calendarInterval);
             
             panelInterval = setInterval(rotatePanels, CONFIG.panelRotateInterval);
             wallpaperInterval = setInterval(updateBackground, CONFIG.wallpaperInterval);
             wordInterval = setInterval(() => { updateWord(); updateFact(); }, 600000); // 10 minutes
             headerInterval = setInterval(rotateHeader, CONFIG.headerRotateInterval);
+            calendarInterval = setInterval(refreshCalendarIfDue, CALENDAR_REFRESH_INTERVAL);
         }
 
         loadSettings(); 
