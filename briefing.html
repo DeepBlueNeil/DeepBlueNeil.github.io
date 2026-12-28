@@ -286,11 +286,22 @@
             <!-- Countdown -->
             <div class="mb-6">
                 <h3 class="text-sm uppercase text-gray-500 font-bold tracking-wider mb-3 border-b border-gray-800 pb-1">Countdown Events</h3>
-                <div class="mb-4 rounded-lg border border-gray-700 bg-gray-800 p-3 text-sm">
-                    <a class="text-accent font-bold underline" href="https://viviers-morning-briefing.littlecake1024.chatgpt.site/briefing.html" rel="noreferrer">Open private Briefing</a>
-                    <p class="mt-1 text-gray-300">Sign in on each device to share countdowns. Events entered below stay on this device.</p>
+                <label for="countdown-source" class="block mb-1 text-sm text-gray-300">Show the next six events from</label>
+                <select id="countdown-source" class="mb-3 w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm">
+                    <option value="calendar">Google Calendar</option>
+                    <option value="both">Google Calendar and this device</option>
+                    <option value="manual">This device only</option>
+                </select>
+                <div id="calendar-countdowns" class="mb-4 rounded-lg border border-gray-700 bg-gray-800 p-3 text-sm">
+                    <p>Start an event title with <strong class="text-accent">Countdown:</strong> in the original Briefing calendar.</p>
+                    <p class="mt-2 text-gray-300">“Countdown: School holidays” appears as “School holidays”. Marked names and dates are public. Changing the agenda link above only changes the agenda.</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+                        <span id="feed-status" role="status" class="text-gray-300">Checking calendar…</span>
+                        <button id="refresh-dates" type="button" class="font-bold text-accent underline disabled:opacity-50">Refresh</button>
+                    </div>
                 </div>
-                <p class="mb-3 text-xs text-gray-300">Add up to six events in any order. The nearest date appears first. Past events stay here until you clear both fields.</p>
+                <div id="local-countdowns">
+                <p class="mb-3 text-sm text-gray-300">These events stay on this device. Clear both fields to remove one.</p>
                 <div class="space-y-3" id="event-inputs">
                     <template id="event-template">
                         <div class="grid grid-cols-2 gap-3">
@@ -302,6 +313,7 @@
                             </label>
                         </div>
                     </template>
+                </div>
                 </div>
             </div>
 
@@ -719,7 +731,69 @@
         }
         eventTemplate.remove();
 
+        // Only marked public event names and Auckland dates come from this read-only endpoint.
+        // Local entries stay in dash_config and never travel to the feed.
+        const feedURL = 'https://briefing-calendar-countdowns.littlecake1024.chatgpt.site/countdowns.json';
+        const feedStatus = document.getElementById('feed-status');
+        const sourcePicker = document.getElementById('countdown-source');
+        const refreshButton = document.getElementById('refresh-dates');
+        const pollInterval = 5 * 60 * 1000;
+        let calendarEvents = [], feedState = 'idle', feedUpdated = 0;
+        function showSourceSettings() {
+            document.getElementById('local-countdowns').hidden = sourcePicker.value === 'calendar';
+            document.getElementById('calendar-countdowns').hidden = sourcePicker.value === 'manual';
+        }
+        async function refreshDates() {
+            if (feedState === 'loading') return;
+            feedState = 'loading';
+            refreshButton.disabled = true;
+            feedStatus.textContent = 'Checking calendar…';
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 16000);
+            try {
+                const res = await fetch(feedURL, {
+                    credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal
+                });
+                if (!res.ok) throw Error('Calendar unavailable');
+                const {events} = await res.json();
+                if (!Array.isArray(events) || events.length > eventLimit || !events.every(e =>
+                    typeof e.name === 'string' && e.name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
+                    Number.isFinite(parseLocalDate(e.date).getTime()))) throw Error('Invalid feed');
+                calendarEvents = events;
+                feedState = 'ok';
+                feedUpdated = Date.now();
+                const clock = new Date().toLocaleTimeString('en-NZ', {hour:'numeric', minute:'2-digit'});
+                feedStatus.textContent = events.length + (events.length === 1 ? ' event' : ' events') + ' · Checked at ' + clock;
+            } catch {
+                feedState = 'error';
+                calendarEvents = [];
+                feedStatus.textContent = 'Calendar unavailable. Retrying automatically.';
+            } finally {
+                clearTimeout(timeout);
+                refreshButton.disabled = false;
+                updateCountdown();
+            }
+        }
+        function pollDates() {
+            if (CONFIG.countdownSource !== 'manual' && !document.hidden &&
+                (feedState !== 'ok' || Date.now() - feedUpdated >= pollInterval - 1500)) refreshDates();
+        }
+        sourcePicker.addEventListener('change', () => {
+            showSourceSettings();
+            if (sourcePicker.value !== 'manual' && feedState !== 'ok') refreshDates();
+        });
+        refreshButton.addEventListener('click', refreshDates);
+        function displayEvents() {
+            const manual = CONFIG.countdownSource === 'calendar' ? [] : orderedEvents();
+            const calendar = CONFIG.countdownSource === 'manual' ? [] : calendarEvents;
+            const merged = [...calendar, ...manual.filter(local => !calendar.some(event =>
+                event.date === local.date && event.name.toLowerCase() === local.name.toLowerCase()))];
+            return merged.filter(event => getCalendarDaysUntil(event.date) >= 0)
+                .sort((a,b) => a.date.localeCompare(b.date)).slice(0, eventLimit);
+        }
+
         function loadSettings() {
+            CONFIG.countdownSource = 'calendar';
             const saved = localStorage.getItem('dash_config');
             if (saved) {
                 try {
@@ -736,6 +810,8 @@
                     CONFIG.theme = parsed.theme || CONFIG.theme;
                     CONFIG.bgGenre = parsed.bgGenre || CONFIG.bgGenre;
                     CONFIG.events = parsed.events || CONFIG.events;
+                    CONFIG.countdownSource = ['calendar','manual','both'].includes(parsed.countdownSource)
+                        ? parsed.countdownSource : CONFIG.events.length ? 'both' : 'calendar';
                 } catch(e) { console.error("Config parse error"); }
             }
             applyTheme(CONFIG.theme || 'midnight');
@@ -753,6 +829,8 @@
             document.getElementById('set-panel-speed').value = (CONFIG.panelRotateInterval || 15000) / 1000;
             document.getElementById('set-bg-speed').value = (CONFIG.wallpaperInterval || 60000) / 1000;
 
+            sourcePicker.value = CONFIG.countdownSource;
+            showSourceSettings();
             const sorted = orderedEvents();
             for(let i=0; i < eventLimit; i++) {
                 const evt = sorted[i] || { name: "", date: "" };
@@ -769,8 +847,9 @@
         }
 
         function saveSettings() {
-            const newEvents = [];
-            for (let i = 0; i < eventLimit; i++) {
+            const useLocal = sourcePicker.value !== 'calendar';
+            const newEvents = useLocal ? [] : CONFIG.events;
+            for (let i = 0; useLocal && i < eventLimit; i++) {
                 const name = document.getElementById('set-event-name-' + i);
                 const date = document.getElementById('set-event-date-' + i);
                 name.setCustomValidity(date.value && !name.value.trim() ? 'Enter an event name or clear its date.' : '');
@@ -814,6 +893,8 @@
             updateCalendar(true);
 
             CONFIG.events = newEvents;
+            CONFIG.countdownSource = sourcePicker.value;
+            pollDates();
 
             localStorage.setItem('dash_config', JSON.stringify(CONFIG));
             
@@ -907,9 +988,12 @@
         function updateCountdown() {
             const wrapper = document.getElementById('countdown-wrapper');
             wrapper.replaceChildren();
-            const upcoming = orderedEvents().filter(evt => getCalendarDaysUntil(evt.date) >= 0);
+            const upcoming = displayEvents();
             if (!upcoming.length) {
-                wrapper.textContent = CONFIG.events?.length ? 'No upcoming events' : 'No events set';
+                if (CONFIG.countdownSource === 'manual') wrapper.textContent = 'No upcoming events';
+                else if (feedState === 'error') wrapper.textContent = 'Calendar unavailable. Retrying soon.';
+                else if (feedState !== 'ok') wrapper.textContent = 'Checking calendar…';
+                else wrapper.textContent = 'No upcoming countdowns';
                 return;
             }
             for (const evt of upcoming) {
@@ -1129,8 +1213,14 @@
             calendarInterval = setInterval(refreshCalendarIfDue, CALENDAR_REFRESH_INTERVAL);
         }
 
-        loadSettings(); 
-        updateCountdown(); 
+        loadSettings();
+        pollDates();
+        setInterval(() => {
+            if (!document.hidden && CONFIG.countdownSource !== 'manual') refreshDates();
+        }, pollInterval);
+        document.addEventListener('visibilitychange', pollDates);
+        window.addEventListener('online', pollDates);
+        updateCountdown();
         updateWord(); 
         updateQuote(); 
         updateFact(); 
