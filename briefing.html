@@ -132,6 +132,96 @@
             #panel-fact { left: 4%; width: 92%; }
             #panel-fact.pos-left, #panel-fact.pos-right { visibility:hidden; }
         }
+        /* The countdown panel has its own size, independent of the carousel scale. */
+        #panel-countdown .inner-frame { padding: clamp(10px, 1.7vw, 24px); }
+        #countdown-wrapper {
+            container: countdown / size;
+            width: 100%; min-height: 0; flex: 1;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .countdown-row {
+            --size: 1;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 3cqw; flex: var(--size) 1 0; min-height: 0; padding: 0 3cqw;
+            font-size: max(15px, calc(min(6.5cqw, 3.75cqh, 34px) * var(--size)));
+            text-align: left; line-height: 1.12;
+        }
+        .countdown-row + .countdown-row { border-top: 1px solid var(--border-color); }
+        .countdown-row:nth-child(2) { --size: 1.16; border: none; }
+        .countdown-row:nth-child(3) { --size: 1.06; }
+        .countdown-row:nth-child(4) { --size: .96; }
+        .countdown-row:nth-child(5) { --size: .88; }
+        .countdown-row:nth-child(6) { --size: .80; }
+        .countdown-copy { min-width: 0; }
+        .countdown-name {
+            font-weight: 700; letter-spacing: -.025em; overflow-wrap: anywhere;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+        }
+        .countdown-row time { display: block; color: #b7c2d2; font-size: max(12px, .63em); margin-top: .35em; }
+        .countdown-value {
+            display: flex; flex-direction: column; flex-shrink: 0; align-items: flex-end;
+            font-variant-numeric: tabular-nums; font-size: 1.45em; line-height: 1;
+            color: var(--accent-color); font-weight: 700; letter-spacing: -.04em;
+        }
+        .countdown-value small {
+            font-size: clamp(10px, .4em, 18px); text-transform: uppercase; font-weight: 400;
+            letter-spacing: .09em; margin-top: .32em; color: #ced7e4;
+        }
+        .countdown-row:first-child {
+            flex-grow: 2.1; border-radius: 14px; padding: 0 4cqw;
+            background: rgba(255,255,255,.06);
+            background: linear-gradient(125deg, color-mix(in srgb, var(--accent-color) 15%, transparent), rgba(255,255,255,.025));
+            box-shadow: inset 0 0 0 1px var(--border-color);
+            font-size: clamp(22px, min(9.6cqw, 6cqh), 56px);
+        }
+        .countdown-row:first-child .countdown-value { color: var(--accent-secondary); font-size: 1.85em; }
+        .countdown-row:first-child time { color: var(--accent-color); }
+        .countdown-row .countdown-value.today { font-size: 1.03em; }
+        .countdown-row:first-child .countdown-value.today { font-size: 1.15em; }
+        .countdown-row .countdown-value.long-count { font-size: 1.08em; }
+        .countdown-row:first-child .countdown-value.long-count { font-size: 1.2em; }
+        @container countdown (min-height: 710px) {
+            .countdown-row:first-child { flex-grow: 2.55; }
+        }
+        @container countdown (min-height: 600px) and (max-aspect-ratio: 1/1) {
+            .countdown-row:first-child {
+                flex-direction: column-reverse; text-align: center; justify-content: center;
+                gap: 1.25cqh; font-size: min(9.6cqw, 4.85cqh, 56px);
+            }
+            .countdown-row:first-child .countdown-value {
+                flex-direction: row; align-items: baseline; gap: 2cqw; font-size: min(22cqw, 10cqh, 128px);
+            }
+            .countdown-row:first-child .countdown-value.today { font-size: min(18cqw, 8cqh, 96px); }
+            .countdown-row:first-child .countdown-value.long-count { font-size: min(14cqw, 8cqh); }
+            .countdown-row:first-child .countdown-value small { font-size: min(6cqw, 3cqh); }
+        }
+        @container countdown (min-height: 240px) {
+            .countdown-row:only-child {
+                flex-direction: column-reverse; text-align: center; justify-content: center; gap: 4cqh;
+            }
+            .countdown-row:only-child .countdown-value { align-items: center; flex-direction: column; font-size: min(24cqw, 30cqh); }
+            .countdown-row:only-child .countdown-value.today { font-size: min(19cqw, 24cqh); }
+            .countdown-row:only-child .countdown-value.long-count { font-size: min(16cqw, 24cqh); }
+        }
+        @container countdown (max-height: 570px) {
+            .countdown-row:not(:first-child) .countdown-name { -webkit-line-clamp: 1; }
+            .countdown-row:not(:first-child) { font-size: max(14px, min(calc(6.3cqw * var(--size)), calc(4.1cqh * var(--size)))); }
+        }
+        @container countdown (max-height: 370px) {
+            .countdown-row:not(:first-child) time { display:none; }
+            .countdown-row:not(:first-child) .countdown-value { flex-direction: row; gap: 4px; align-items: baseline; font-size: 1.12em; }
+            .countdown-row:first-child:not(:only-child) .countdown-name { -webkit-line-clamp: 1; }
+        }
+        @media (max-width: 680px) {
+            #panel-countdown { left: 3%; width: 94%; padding: 6px; }
+            #panel-countdown.pos-left, #panel-countdown.pos-right { visibility: hidden; }
+        }
+        @media (max-height: 640px) {
+            #panel-countdown { padding: 5px; }
+            #panel-countdown .inner-frame { padding: 6px; }
+            #panel-countdown .countdown-heading { font-size: 14px; margin-bottom: 5px; }
+        }
+
         /* Settings Modal */
         #settings-modal { transition: opacity 0.3s ease-in-out; }
         .hidden { display: none !important; opacity: 0; }
@@ -200,10 +290,18 @@
                     <a class="text-accent font-bold underline" href="https://viviers-morning-briefing.littlecake1024.chatgpt.site/briefing.html" rel="noreferrer">Open private Briefing</a>
                     <p class="mt-1 text-gray-300">Sign in on each device to share countdowns. Events entered below stay on this device.</p>
                 </div>
+                <p class="mb-3 text-xs text-gray-300">Add up to six events in any order. The nearest date appears first. Past events stay here until you clear both fields.</p>
                 <div class="space-y-3" id="event-inputs">
-                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-[10px] text-gray-500 mb-1">Event 1</label><input id="set-event-name-0" type="text" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div><div><label class="block text-[10px] text-gray-500 mb-1">Date</label><input id="set-event-date-0" type="date" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div></div>
-                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-[10px] text-gray-500 mb-1">Event 2</label><input id="set-event-name-1" type="text" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div><div><label class="block text-[10px] text-gray-500 mb-1">Date</label><input id="set-event-date-1" type="date" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div></div>
-                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-[10px] text-gray-500 mb-1">Event 3</label><input id="set-event-name-2" type="text" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div><div><label class="block text-[10px] text-gray-500 mb-1">Date</label><input id="set-event-date-2" type="date" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div></div>
+                    <template id="event-template">
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="min-w-0 text-xs text-gray-300"><span></span>
+                                <input type="text" maxlength="80" class="block mt-1 w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm">
+                            </label>
+                            <label class="min-w-0 text-xs text-gray-300">Date
+                                <input type="date" min="1000-01-01" max="9999-12-31" class="block mt-1 min-w-0 w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm">
+                            </label>
+                        </div>
+                    </template>
                 </div>
             </div>
 
@@ -352,8 +450,8 @@
             <div id="panel-countdown" class="carousel-item">
                 <div class="inner-frame">
                     <div class="flex-1 flex flex-col justify-start items-center text-center relative w-full h-full">
-                        <div class="text-xl text-gray-400 mb-4 uppercase tracking-widest shrink-0"><i class="fa-solid fa-hourglass-half mr-2"></i> Countdown</div>
-                        <div id="countdown-wrapper" class="w-full flex-1 flex flex-col justify-center space-y-6"></div>
+                        <div class="countdown-heading text-xl text-gray-400 mb-4 uppercase tracking-widest shrink-0"><i class="fa-solid fa-hourglass-half mr-2"></i> Countdown</div>
+                        <div id="countdown-wrapper"></div>
                     </div>
                 </div>
             </div>
@@ -608,6 +706,19 @@
             }
         }
 
+        const eventLimit = 6;
+        const eventTemplate = document.getElementById('event-template');
+        for (let i = 0; i < eventLimit; i++) {
+            const fields = eventTemplate.content.cloneNode(true);
+            fields.querySelector('span').textContent = 'Event ' + (i + 1);
+            const [name, date] = fields.querySelectorAll('input');
+            name.id = 'set-event-name-' + i;
+            date.id = 'set-event-date-' + i;
+            date.setAttribute('aria-label', 'Date for event ' + (i + 1));
+            eventTemplate.before(fields);
+        }
+        eventTemplate.remove();
+
         function loadSettings() {
             const saved = localStorage.getItem('dash_config');
             if (saved) {
@@ -642,14 +753,13 @@
             document.getElementById('set-panel-speed').value = (CONFIG.panelRotateInterval || 15000) / 1000;
             document.getElementById('set-bg-speed').value = (CONFIG.wallpaperInterval || 60000) / 1000;
 
-            const now = new Date();
-            const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
-            for(let i=0; i<3; i++) {
-                const evt = CONFIG.events[i] || { name: "", date: "" };
+            const sorted = orderedEvents();
+            for(let i=0; i < eventLimit; i++) {
+                const evt = sorted[i] || { name: "", date: "" };
                 const nameInput = document.getElementById(`set-event-name-${i}`);
                 if (nameInput) nameInput.value = evt.name;
                 const dateInput = document.getElementById(`set-event-date-${i}`);
-                if (dateInput) dateInput.value = evt.date || today;
+                if (dateInput) dateInput.value = evt.date;
             }
         }
 
@@ -659,6 +769,16 @@
         }
 
         function saveSettings() {
+            const newEvents = [];
+            for (let i = 0; i < eventLimit; i++) {
+                const name = document.getElementById('set-event-name-' + i);
+                const date = document.getElementById('set-event-date-' + i);
+                name.setCustomValidity(date.value && !name.value.trim() ? 'Enter an event name or clear its date.' : '');
+                date.setCustomValidity(name.value.trim() && !date.value ? 'Choose an event date.' : '');
+                if (!name.reportValidity() || !date.reportValidity()) return;
+                if (name.value.trim()) newEvents.push({name: name.value.trim(), date: date.value});
+            }
+
             CONFIG.theme = document.getElementById('set-theme').value;
             CONFIG.bgGenre = document.getElementById('set-bg-genre').value;
             
@@ -693,12 +813,6 @@
             updateBackground(true);
             updateCalendar(true);
 
-            const newEvents = [];
-            for(let i=0; i<3; i++) {
-                const name = document.getElementById(`set-event-name-${i}`).value;
-                const date = document.getElementById(`set-event-date-${i}`).value;
-                if(name && date) newEvents.push({ name, date });
-            }
             CONFIG.events = newEvents;
 
             localStorage.setItem('dash_config', JSON.stringify(CONFIG));
@@ -782,37 +896,47 @@
             return Math.round((target - today) / msPerDay);
         }
 
+        // ISO date strings sort in calendar order. Keep ties in their entry order.
+        function orderedEvents() {
+            return [...(CONFIG.events || [])].sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        const countdownDate = new Intl.DateTimeFormat('en-NZ', {
+            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+        });
         function updateCountdown() {
             const wrapper = document.getElementById('countdown-wrapper');
-            wrapper.innerHTML = '';
-            if (!CONFIG.events || CONFIG.events.length === 0) {
-                wrapper.innerHTML = '<div class="text-gray-500">No events set</div>';
+            wrapper.replaceChildren();
+            const upcoming = orderedEvents().filter(evt => getCalendarDaysUntil(evt.date) >= 0);
+            if (!upcoming.length) {
+                wrapper.textContent = CONFIG.events?.length ? 'No upcoming events' : 'No events set';
                 return;
             }
-            const count = CONFIG.events.length;
-            if (count === 1) wrapper.className = "w-full flex-1 flex flex-col justify-center items-center";
-            else wrapper.className = "w-full flex-1 flex flex-col justify-center px-2"; 
-
-            CONFIG.events.forEach((evt, idx) => {
+            for (const evt of upcoming) {
                 const days = getCalendarDaysUntil(evt.date);
-                const displayDays = days > 0 ? days : "0";
-                const div = document.createElement('div');
-                if (count === 1) {
-                    const progress = Math.max(0, Math.min(100, 100 - days));
-                    div.className = "w-full flex flex-col items-center";
-                    div.innerHTML = `<div class="main-text font-bold text-secondary leading-none">${displayDays}</div><div class="text-2xl text-gray-300 mt-2">Days Until</div><div class="text-3xl text-accent font-bold mt-2 uppercase tracking-wide px-4 line-clamp-2"><span data-countdown-name></span></div><div class="w-full mt-8 px-6"><div class="w-full bg-gray-700 rounded-full h-3 mb-2"><div class="bg-accent-dim h-3 rounded-full" style="background:var(--accent-secondary); width: ${progress}%"></div></div></div>`;
+                const row = document.createElement('div');
+                row.className = 'countdown-row';
+                row.innerHTML = `<div class="countdown-copy">
+                    <div class="countdown-name"></div><time></time>
+                    </div><div class="countdown-value"></div>`;
+                const name = row.querySelector('.countdown-name');
+                name.textContent = name.title = evt.name;
+                const date = row.querySelector('time');
+                date.dateTime = evt.date;
+                date.textContent = countdownDate.format(parseLocalDate(evt.date));
+                const value = row.querySelector('.countdown-value');
+                if (days === 0) {
+                    value.textContent = 'Today';
+                    value.classList.add('today');
                 } else {
-                    const py = count === 2 ? 'py-8' : 'py-5';
-                    const titleSize = count === 2 ? 'text-2xl' : 'text-xl';
-                    const numSize = count === 2 ? 'text-5xl' : 'text-4xl';
-                    div.className = `flex items-center justify-between ${py} border-b border-white/10 last:border-0`;
-                    div.innerHTML = `<div class="text-left flex-1 pr-4"><div class="${titleSize} text-accent font-bold leading-tight line-clamp-1"><span data-countdown-name></span></div><div class="text-[10px] text-gray-500 uppercase tracking-widest mt-1">Target: <span data-countdown-date></span></div></div><div class="text-right"><span class="${numSize} font-bold text-secondary leading-none drop-shadow-sm">${displayDays}</span><span class="text-[10px] text-gray-400 block text-center uppercase tracking-wider">Days</span></div>`;
+                    if (days > 999) value.classList.add('long-count');
+                    value.textContent = days;
+                    const unit = document.createElement('small');
+                    unit.textContent = days === 1 ? 'day' : 'days';
+                    value.appendChild(unit);
                 }
-                div.querySelector('[data-countdown-name]').textContent = evt.name;
-                const dateLabel = div.querySelector('[data-countdown-date]');
-                if (dateLabel) dateLabel.textContent = evt.date;
-                wrapper.appendChild(div);
-            });
+                wrapper.appendChild(row);
+            }
         }
 
         function updateWord() {
