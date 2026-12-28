@@ -126,6 +126,12 @@
         .v-align-left { align-items: flex-start; }
         .v-align-right { align-items: flex-end; }
 
+        #fact-text { max-width: 28em; text-wrap: pretty; line-height: 1.26; overflow-wrap: anywhere; }
+        #panel-fact .inner-frame { padding: clamp(10px, 2vw, 26px); }
+        @media (max-width: 600px) {
+            #panel-fact { left: 4%; width: 92%; }
+            #panel-fact.pos-left, #panel-fact.pos-right { visibility:hidden; }
+        }
         /* Settings Modal */
         #settings-modal { transition: opacity 0.3s ease-in-out; }
         .hidden { display: none !important; opacity: 0; }
@@ -150,7 +156,7 @@
     <div id="bg-overlay"></div>
 
     <!-- SETTINGS BUTTON -->
-    <button onclick="openSettings()" class="fixed bottom-4 right-4 z-50 text-white/20 hover:text-white transition-colors p-2 text-xl bg-black/50 rounded-full h-12 w-12 flex items-center justify-center backdrop-blur-sm">
+    <button aria-label="Dashboard Settings" onclick="openSettings()" class="fixed bottom-4 right-4 z-50 text-white/20 hover:text-white transition-colors p-2 text-xl bg-black/50 rounded-full h-12 w-12 flex items-center justify-center backdrop-blur-sm">
         <i class="fa-solid fa-gear"></i>
     </button>
 
@@ -190,6 +196,10 @@
             <!-- Countdown -->
             <div class="mb-6">
                 <h3 class="text-sm uppercase text-gray-500 font-bold tracking-wider mb-3 border-b border-gray-800 pb-1">Countdown Events</h3>
+                <div class="mb-4 rounded-lg border border-gray-700 bg-gray-800 p-3 text-sm">
+                    <a class="text-accent font-bold underline" href="https://viviers-morning-briefing.littlecake1024.chatgpt.site/briefing.html" rel="noreferrer">Open private Briefing</a>
+                    <p class="mt-1 text-gray-300">Sign in on each device to share countdowns. Events entered below stay on this device.</p>
+                </div>
                 <div class="space-y-3" id="event-inputs">
                     <div class="grid grid-cols-2 gap-4"><div><label class="block text-[10px] text-gray-500 mb-1">Event 1</label><input id="set-event-name-0" type="text" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div><div><label class="block text-[10px] text-gray-500 mb-1">Date</label><input id="set-event-date-0" type="date" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div></div>
                     <div class="grid grid-cols-2 gap-4"><div><label class="block text-[10px] text-gray-500 mb-1">Event 2</label><input id="set-event-name-1" type="text" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div><div><label class="block text-[10px] text-gray-500 mb-1">Date</label><input id="set-event-date-1" type="date" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm"></div></div>
@@ -367,9 +377,9 @@
             <!-- FACT -->
             <div id="panel-fact" class="carousel-item">
                 <div class="inner-frame">
-                    <div class="flex-1 flex flex-col justify-center items-center text-center p-6">
-                        <div class="text-sm text-gray-400 uppercase tracking-widest mb-8"><i class="fa-solid fa-lightbulb mr-2 text-xl"></i>Did You Know?</div>
-                        <div id="fact-text" class="text-3xl sm:text-4xl md:text-5xl font-serif text-white leading-relaxed max-w-lg mx-auto">Loading...</div>
+                    <div class="flex-1 flex flex-col justify-center items-center text-center min-h-0 w-full" id="fact-card">
+                        <div class="text-sm text-gray-400 uppercase tracking-widest mb-4 shrink-0"><i class="fa-solid fa-lightbulb mr-2 text-xl"></i>Did You Know?</div>
+                        <div id="fact-text" class="font-serif text-white w-full mx-auto shrink-0">Loading...</div>
                     </div>
                 </div>
             </div>
@@ -379,7 +389,7 @@
     </div>
 
     <!-- Editable facts and quotes; keep this file beside the HTML page. -->
-    <script src="./content-config.js"></script>
+    <script src="./content-config.js?v=family120"></script>
     <script>
         const THEMES = {
             midnight: { bg: "rgba(17, 24, 39, 0.85)", accent: "#93c5fd", secondary: "#facc15" }, 
@@ -524,7 +534,7 @@
             wallpaperInterval: 60000, 
             theme: "midnight",
             bgGenre: "nature",
-            events: [ { name: "Christmas", date: "2025-12-25" } ]
+            events: []
         };
 
         let lastCalendarRefresh = Date.now();
@@ -632,7 +642,8 @@
             document.getElementById('set-panel-speed').value = (CONFIG.panelRotateInterval || 15000) / 1000;
             document.getElementById('set-bg-speed').value = (CONFIG.wallpaperInterval || 60000) / 1000;
 
-            const today = new Date().toISOString().split('T')[0];
+            const now = new Date();
+            const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
             for(let i=0; i<3; i++) {
                 const evt = CONFIG.events[i] || { name: "", date: "" };
                 const nameInput = document.getElementById(`set-event-name-${i}`);
@@ -706,12 +717,53 @@
             document.getElementById('quote-author').textContent = `— ${q.author}`;
         }
         
+        // Keep a shuffled queue through kiosk restarts and avoid a repeat at the boundary.
+        let factDeck = { remaining: [], last: -1 };
+        const factKey = 'briefing.facts.family120';
+        try {
+            const saved = JSON.parse(localStorage.getItem(factKey));
+            if (saved && Array.isArray(saved.remaining)) factDeck = saved;
+        } catch {}
+        function nextFactIndex(n) {
+            let queue = factDeck.remaining;
+            if (!queue.length || queue.length > n || !queue.every(i=>Number.isInteger(i) && i>=0 && i<n)) {
+                queue = Array.from({length:n}, (_,i)=>i);
+                for (let i=n-1; i>0; i--) {
+                    const j = Math.floor(Math.random()*(i+1));
+                    [queue[i],queue[j]] = [queue[j],queue[i]];
+                }
+                if (n>1 && queue[n-1]===factDeck.last) {
+                    [queue[0],queue[n-1]] = [queue[n-1],queue[0]];
+                }
+                factDeck.remaining = queue;
+            }
+            factDeck.last = queue.pop();
+            try { localStorage.setItem(factKey, JSON.stringify(factDeck)); } catch {}
+            return factDeck.last;
+        }
+        function fitFact() {
+            const card = document.getElementById('fact-card');
+            const text = document.getElementById('fact-text');
+            if (!card.clientHeight) return;
+            const title = card.firstElementChild;
+            const space = card.clientHeight - title.offsetHeight - parseFloat(getComputedStyle(title).marginBottom) - 6;
+            let low=12, high=46;
+            while (low<high) {
+                const mid = Math.ceil((low+high)/2);
+                text.style.fontSize = mid+'px';
+                if (text.scrollHeight<=space && text.scrollWidth<=card.clientWidth+1) low=mid;
+                else high=mid-1;
+            }
+            text.style.fontSize = low+'px';
+        }
         function updateFact() {
             const facts = window.DASH_CONTENT?.facts || [];
             if (!facts.length) return;
-            const fact = facts[Math.floor(Math.random() * facts.length)];
-            document.getElementById('fact-text').textContent = fact;
+            document.getElementById('fact-text').textContent = facts[nextFactIndex(facts.length)];
+            fitFact();
         }
+        window.addEventListener('resize',fitFact);
+        document.fonts?.ready.then(fitFact);
 
         // Parse YYYY-MM-DD in local time instead of UTC so NZ timezone offsets never add +1 day.
         function parseLocalDate(dateStr) {
@@ -748,14 +800,17 @@
                 if (count === 1) {
                     const progress = Math.max(0, Math.min(100, 100 - days));
                     div.className = "w-full flex flex-col items-center";
-                    div.innerHTML = `<div class="main-text font-bold text-secondary leading-none">${displayDays}</div><div class="text-2xl text-gray-300 mt-2">Days Until</div><div class="text-3xl text-accent font-bold mt-2 uppercase tracking-wide px-4 line-clamp-2">${evt.name}</div><div class="w-full mt-8 px-6"><div class="w-full bg-gray-700 rounded-full h-3 mb-2"><div class="bg-accent-dim h-3 rounded-full" style="background:var(--accent-secondary); width: ${progress}%"></div></div></div>`;
+                    div.innerHTML = `<div class="main-text font-bold text-secondary leading-none">${displayDays}</div><div class="text-2xl text-gray-300 mt-2">Days Until</div><div class="text-3xl text-accent font-bold mt-2 uppercase tracking-wide px-4 line-clamp-2"><span data-countdown-name></span></div><div class="w-full mt-8 px-6"><div class="w-full bg-gray-700 rounded-full h-3 mb-2"><div class="bg-accent-dim h-3 rounded-full" style="background:var(--accent-secondary); width: ${progress}%"></div></div></div>`;
                 } else {
                     const py = count === 2 ? 'py-8' : 'py-5';
                     const titleSize = count === 2 ? 'text-2xl' : 'text-xl';
                     const numSize = count === 2 ? 'text-5xl' : 'text-4xl';
                     div.className = `flex items-center justify-between ${py} border-b border-white/10 last:border-0`;
-                    div.innerHTML = `<div class="text-left flex-1 pr-4"><div class="${titleSize} text-accent font-bold leading-tight line-clamp-1">${evt.name}</div><div class="text-[10px] text-gray-500 uppercase tracking-widest mt-1">Target: ${evt.date}</div></div><div class="text-right"><span class="${numSize} font-bold text-secondary leading-none drop-shadow-sm">${displayDays}</span><span class="text-[10px] text-gray-400 block text-center uppercase tracking-wider">Days</span></div>`;
+                    div.innerHTML = `<div class="text-left flex-1 pr-4"><div class="${titleSize} text-accent font-bold leading-tight line-clamp-1"><span data-countdown-name></span></div><div class="text-[10px] text-gray-500 uppercase tracking-widest mt-1">Target: <span data-countdown-date></span></div></div><div class="text-right"><span class="${numSize} font-bold text-secondary leading-none drop-shadow-sm">${displayDays}</span><span class="text-[10px] text-gray-400 block text-center uppercase tracking-wider">Days</span></div>`;
                 }
+                div.querySelector('[data-countdown-name]').textContent = evt.name;
+                const dateLabel = div.querySelector('[data-countdown-date]');
+                if (dateLabel) dateLabel.textContent = evt.date;
                 wrapper.appendChild(div);
             });
         }
@@ -914,6 +969,8 @@
                 else if (index === leftIndex) el.classList.add('pos-left');
                 else if (index === rightIndex) el.classList.add('pos-right');
                 else el.classList.add('pos-hidden'); 
+
+                if (id === 'panel-fact' && index === currentIdx) fitFact();
 
                 // Live embedded pages are costly to paint on a Raspberry Pi.
                 // Keep them loaded, but paint only the active centre panel.
