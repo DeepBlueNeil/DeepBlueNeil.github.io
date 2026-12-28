@@ -148,6 +148,12 @@ dialog p{font-size:.94rem;color:#cdcad8;line-height:1.52;margin:9px 0 14px}
 @media(max-width:1040px){.actions .verb{display:none}.actions button{padding:0 11px}}
 @media(max-width:530px){.actions button{padding:0 8px}.actions button:not(#guide) i{display:none}.actions{gap:5px}header{gap:6px;padding:0 9px}.brand{font-size:1rem}.brand svg{width:24px}.svgInfo{gap:12px}#cutThumb{width:68px}.svgActions button{flex:1}.svgActions{flex-direction:column-reverse;align-items:stretch}.svgActions button{flex:auto}}
 @media(max-width:365px){.brand svg{display:none}.actions button{padding:0 6px}}
+.perfCheck{display:flex;align-items:center;gap:10px;cursor:pointer;margin:0 0 17px}
+.perfCheck input{margin:0;width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+#perfNote{margin:-6px 0 16px;font-size:.875rem;line-height:1.45}
+#perfCount{font-size:.81rem;margin-top:4px;color:#c6bdd6}
+#cutThumb path:not([d$="Z"]){stroke:#6a40b5;stroke-width:3}
+#packageNote{display:block;color:#e4ddf9;margin-bottom:4px}
 
 a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
 </style>
@@ -220,14 +226,16 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
 <template id="svgOptions">
  <div class="svgInfo">
   <div id="cutThumb" aria-hidden="true"></div>
-  <div><h3>ScanNCut cut paths</h3><p>Closed outlines include any glue tabs. Fold lines, numbers and the page border stay out of the cut file.</p>
-  <div id="svgSize" aria-live="polite"></div></div>
+  <div><h3>ScanNCut cut paths</h3><p>Cut outlines include glue tabs. Numbers and the page border stay out of the cut file.</p>
+  <div id="svgSize" aria-live="polite"></div><div id="perfCount" aria-live="polite"></div></div>
  </div>
  <label for="svgPage">Pages</label>
  <div class="select"><select id="svgPage"></select><i data-icon="down"></i></div>
+ <label class="perfCheck"><input type="checkbox" id="perforate">Perforate folds</label>
+ <p id="perfNote" hidden>1 mm cuts with 2 mm gaps on mountain, valley and glue-tab folds. Short or crowded sections stay intact. Try the 50 mm test on scrap first.</p>
  <label class="row switch">Add separate fold guides<input type="checkbox" id="includeGuides"><span></span></label>
  <p id="guideNote" hidden>Use DRAW files with a pen only. Purple marks mountain and tab folds, teal marks valley folds. Align both files at the same page origin before drawing or cutting. Sheets without folds have no DRAW file.</p>
- <p class="svgHint">Keep the original scale. Check the overall cut size above after import. Use the PDF for assembly numbers.</p>
+ <p class="svgHint"><span id="packageNote"></span> Check the size after import and keep the original scale.</p>
  <p id="svgError" role="alert" hidden></p>
  <div class="row svgActions"><button class="flat" id="svgTest" title="Download a 50 mm test square"><i data-icon="test"></i>50 mm test SVG</button><button class="primary" id="svgSave"><i data-icon="download"></i><span>Download SVG</span></button></div>
 </template>
@@ -236,7 +244,7 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
 <h3>1. Simplify and unfold</h3><p>Choose a target face count. Fewer triangles make larger, easier folds. The actual count can vary to preserve the surface. Use <strong>Preview simplification</strong> to compare the working mesh and the reduced model without changing your paper pattern. Adjust the target and choose <strong>Update preview</strong> to try again. Set the finished height in millimetres, then choose <strong>Unfold model</strong>. STL files are treated as Z-up. Large models start scaled down to 150 mm along their longest axis.</p>
 <h3>2. Inspect the pieces</h3><p>Drag to rotate the model. Scroll to zoom either view and drag the paper to pan. Click a piece in either view to highlight it in both. Click empty space to clear. Use the corner buttons to expand a view.</p>
 <h3>3. Print and assemble</h3><p>Export the PDF and print at <strong>actual size (100%)</strong> on the selected paper. Check the 20 mm scale mark. Cut solid outlines, score dashed lines and fold with the printed side facing out. Mountain folds point towards you and valley folds away. Fold the tabs inward and glue equal numbers together. For missing tabs, use a strip of paper behind the seam.</p>
-<h3>4. Cut with a ScanNCut</h3><p>Choose <strong>Export SVG</strong> for one page or a ZIP of the whole pattern. Unzip before importing. The CUT files contain only outlines at full size. Check the 50 mm test square before cutting. Optional DRAW files contain solid fold guides for a pen. If the import software centres files independently, align them before using a pen or use the PDF to score by hand.</p>
+<h3>4. Cut with a ScanNCut</h3><p>Choose <strong>Export SVG</strong> for a single SVG or choose <strong>All pages</strong> for a ZIP with the assembly PDF. Unzip before importing. The CUT files contain full-size outlines. Tick <strong>Perforate folds</strong> to add short cuts down the fold lines, including tab folds. This also adds a perforated centre line to the 50 mm test square. Test on scrap before cutting the whole model. Optional DRAW files contain solid fold guides for a pen. If the import software centres files independently, align them before using a pen or use the PDF to score by hand.</p>
 <p>Import limit of 30 MB and 500,000 triangles. Large files are pre-simplified, and the target is capped at 2,000 faces. Check thin parts and fine details before printing.</p>
 <button id="restore"><i data-icon="cube"></i>Load sample bunny</button>
 </template>
@@ -940,11 +948,11 @@ function artwork(index,pdf){
  if(pdf)return '1 J 1 j\n'+output.join('\n')+'\n'
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" stroke-linejoin="round" font-family="Arial,sans-serif">'+output.join('')+'</svg>'
 }
-function exportPDF(){
- const {width,height,pages}=result.net
- let objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(4+2*i)+' 0 R').join(' ')+'] >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
- pages.forEach((_,i)=>{
-  let stream=artwork(i,true)
+function assemblyPDF(indices=result.net.pages.map((_,i)=>i)){
+ const {width,height}=result.net
+ let objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+indices.length+' /Kids ['+indices.map((_,i)=>(4+2*i)+' 0 R').join(' ')+'] >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+ indices.forEach((sheet,i)=>{
+  let stream=artwork(sheet,true)
   objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+fmt(width*72/25.4)+' '+fmt(height*72/25.4)+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+(5+2*i)+' 0 R >>')
   objects.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream')
  })
@@ -953,6 +961,10 @@ function exportPDF(){
   xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n'
  })
  pdf+=xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF'
+ return pdf
+}
+function exportPDF(){
+ const pdf=assemblyPDF()
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download=$('filename').textContent.replace(/\.stl$/i,'')+'-papercraft.pdf'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
@@ -1033,29 +1045,78 @@ function cutLoops(piece){
 function cutterSVG(width,height,paths){
  const px=n=>+(n*96/25.4).toFixed(5)
  const xy=([x,y])=>px(x)+' '+px(y)
- const lines=paths.map(({p,colour,closed})=>'<path fill="none" stroke="'+colour+'" stroke-width="0.5" d="M '+p.map(xy).join(' L ')+(closed?' Z':'')+'"/>')
+ // Keep one SVG shape per perforated fold. Each short cut starts with a
+ // move command so the tool must lift across the gap.
+ const lines=[]
+ for(let i=0;i<paths.length;i++){
+  const {p,colour,closed,fold}=paths[i]
+  let d='M '+p.map(xy).join(' L ')+(closed?' Z':'')
+  while(fold&&paths[i+1]?.fold===fold)d+=' M '+paths[++i].p.map(xy).join(' L ')
+  lines.push('<path fill="none" stroke="'+colour+'" stroke-width="0.5" d="'+d+'"/>')
+ }
  return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="'+width+'mm" height="'+height+'mm" viewBox="0 0 '+px(width)+' '+px(height)+'">\n'+lines.join('\n')+'\n</svg>\n'
 }
-function cutterPage(net,index,guides){
- const cuts=[],folds=[]
+// Explicit open cuts keep the bridges intact even when a cutter ignores SVG dash styling.
+// A 1 mm segment centred at least 1.1 mm from a nearby line cannot touch it.
+function perforations(folds,loops){
+ const out=[],guards=[]
+ function guard(a,b,owner){
+  const u=b[0]-a[0],v=b[1]-a[1]
+  guards.push({x:a[0],y:a[1],u,v,d:u*u+v*v,owner})
+ }
+ for(let loop of loops)loop.forEach((p,i)=>guard(p,loop[(i+1)%loop.length],null))
+ for(let f of folds)guard(f.p[0],f.p[1],f)
+ for(let f of folds){
+  const [a,b]=f.p,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)
+  // 1 mm cuts at 3 mm centres with at least 1.5 mm of stock at both ends.
+  const n=1+Math.floor((len-4)/3)
+  if(n<1)continue
+  const u=dx/len,v=dy/len
+  for(let i=0;i<n;i++){
+   const mid=(len-3*(n-1))/2+3*i,x=a[0]+u*mid,y=a[1]+v*mid
+   if(guards.some(g=>{
+    if(g.owner===f)return false
+    const rx=x-g.x,ry=y-g.y
+    const t=Math.min(1,Math.max(0,(rx*g.u+ry*g.v)/(g.d||1)))
+    return (rx-t*g.u)**2+(ry-t*g.v)**2<1.21
+   }))continue
+   out.push({fold:f,p:[[x-u/2,y-v/2],[x+u/2,y+v/2]],colour:'#000000',closed:false})
+  }
+ }
+ return out
+}
+function cutterTest(perforate){
+ const p=[[5,5],[55,5],[55,55],[5,55]]
+ const cuts=perforate?perforations([{p:[[5,30],[55,30]]}],[p]):[]
+ return cutterSVG(60,60,[...cuts,{p,colour:'#000000',closed:true}])
+}
+function cutterPage(net,index,guides,perforate=false){
+ const cuts=[],folds=[],slots=[]
  for(let piece of net.pages[index].pieces){
-  for(let p of cutLoops(piece))cuts.push({p,colour:'#000000',closed:true})
+  const loops=cutLoops(piece)
+  if(perforate)slots.push(...perforations(piece.folds,loops))
+  for(let p of loops)cuts.push({p,colour:'#000000',closed:true})
   if(guides)for(let {p,type} of piece.folds)folds.push({p,colour:type==='valley'?'#008080':'#7345b5',closed:false})
  }
  const svg=paths=>cutterSVG(net.width,net.height,paths)
  const pts=cuts.flatMap(c=>c.p)
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1])
  const span=values=>(Math.max(...values)-Math.min(...values)).toFixed(2)
- return {cut:svg(cuts),guide:folds.length?svg(folds):null,size:span(xs)+' × '+span(ys)+' mm'}
+ return {cut:svg(slots.concat(cuts)),slotCount:slots.length,guide:folds.length?svg(folds):null,size:span(xs)+' × '+span(ys)+' mm'}
 }
-function svgFiles(net,indices,guides){
+function svgFiles(net,indices,guides,perforate=false){
  const files=[]
  for(let i of indices){
-  const {cut,guide}=cutterPage(net,i,guides)
+  const {cut,guide}=cutterPage(net,i,guides,perforate)
   const suffix=String(i+1).padStart(Math.max(2,String(net.pages.length).length),'0')+'.svg'
   files.push({name:'CUT-'+suffix,data:cut})
   if(guide)files.push({name:'DRAW-'+suffix,data:guide})
  }
+ return files
+}
+function packageFiles(indices,guides,perforate){
+ const files=svgFiles(result.net,indices,guides,perforate)
+ files.push({name:'Assembly.pdf',data:assemblyPDF(indices)})
  return files
 }
 // Uncompressed ZIP for multi-sheet exports. No network service or external library.
@@ -1096,34 +1157,40 @@ function svgDialog(){
  const {net}=result
  modal('Export SVG',$('svgOptions').content.cloneNode(true))
  fillIcons()
- const select=$('svgPage'),save=$('svgSave'),guides=$('includeGuides')
+ const select=$('svgPage'),save=$('svgSave'),guides=$('includeGuides'),perf=$('perforate')
  for(let i=0;i<net.pages.length;i++)select.add(new Option('Page '+(i+1)+' of '+net.pages.length,i))
- select.value=String(page)
- if(net.pages.length>1)select.add(new Option('All '+net.pages.length+' pages (ZIP)','all'))
+ select.add(new Option('All pages · ZIP + PDF','all'),0)
+ select.value='all'
  function update(){
   const all=select.value==='all',i=all?page:+select.value
   const zip=all||guides.checked
   save.lastElementChild.textContent=zip?'Download ZIP':'Download SVG'
   $('guideNote').hidden=!guides.checked
+  $('perfNote').hidden=!perf.checked
+  $('packageNote').textContent=zip?'Includes Assembly.pdf for the selected pages.':'Single SVG only. Choose All pages for the ZIP with PDF.'
+  $('svgTest').title=perf.checked?'Download a 50 mm square with a perforated fold':'Download a 50 mm test square'
   const status=$('svgSize')
   try{
-   const data=cutterPage(net,i,false)
+   const data=cutterPage(net,i,false,perf.checked)
    $('cutThumb').innerHTML=data.cut.slice(data.cut.indexOf('<svg'))
    status.textContent='Page '+(i+1)+' · '+data.size
+   $('perfCount').textContent=perf.checked?(data.slotCount?data.slotCount+' perforations on this page':'No eligible folds on this page'):''
    $('svgError').hidden=true;save.disabled=false
   }catch(e){$('cutThumb').replaceChildren();status.textContent='';report(e);save.disabled=true}
  }
  function report(e){$('svgError').hidden=false;$('svgError').textContent=e.message}
- select.onchange=guides.onchange=update
- $('svgTest').onclick=()=>downloadVector('Foldform-50mm-test.svg',cutterSVG(60,60,[{p:[[5,5],[55,5],[55,55],[5,55]],colour:'#000000',closed:true}]))
+ select.onchange=guides.onchange=perf.onchange=update
+ $('svgTest').onclick=()=>downloadVector(perf.checked?'Foldform-50mm-fold-test.svg':'Foldform-50mm-test.svg',cutterTest(perf.checked))
  save.onclick=()=>{
   try{
    const all=select.value==='all'
    const indices=all?net.pages.map((_,i)=>i):[+select.value]
-   const files=svgFiles(net,indices,guides.checked)
+   const zip=all||guides.checked
+   const files=zip?packageFiles(indices,guides.checked,perf.checked):svgFiles(net,indices,false,perf.checked)
    const stem=$('filename').textContent.replace(/\.stl$/i,'').replace(/[^a-z0-9_-]+/gi,'_').slice(0,64)||'Foldform'
-   if(all||guides.checked)downloadVector(stem+'-'+(all?'all-pages':'page-'+(indices[0]+1))+'.zip',svgZip(files))
-   else downloadVector(stem+'-'+files[0].name,files[0].data)
+   const name=perf.checked?stem+'-perforated':stem
+   if(zip)downloadVector(name+'-'+(all?'all-pages':'page-'+(indices[0]+1))+'.zip',svgZip(files))
+   else downloadVector(name+'-'+files[0].name,files[0].data)
    $('modal').close()
   }catch(e){report(e)}
  }
