@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foldform · Papercraft studio</title>
+<style>
+:root{color-scheme:dark;--bg:#191a20;--border:#32333c;--muted:#a7a8b7;--accent:#b59aff;--side:clamp(258px,21vw,318px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#f4f3fa;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{height:39px;border-radius:8px;display:inline-flex;justify-content:center;align-items:center;gap:9px;border:1px solid #41424d;font-size:.875rem;font-weight:550;background:#26272f;padding:0 15px;white-space:nowrap;transition:background .14s,color .14s}
+button:hover:not(:disabled){background:#363741;color:white}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+i{display:inline-flex;align-items:center;justify-content:center;flex:none}
+i svg{width:19px;height:19px}
+header,footer,.row,.file,.brand,.actions,.tools,.paneTitle,.dock,.paperBottom,.legend,.legend span,.privacy,#state,#stats{display:flex;align-items:center}
+header{height:72px;flex:none;gap:23px;padding:0 24px;border-bottom:1px solid var(--border);background:#18191f}
+.brand{font-size:1.4rem;letter-spacing:-.85px;font-weight:700;gap:9px}
+.file{border-left:1px solid #393a45;gap:10px;font-size:.91rem;color:#dddde6;padding-left:23px;min-width:0;height:25px}
+.file i,.flat{color:#bdbdcb}
+#filename{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sample{font-size:.76rem;color:#c4afff;background:#342b49;border-radius:6px;padding:4px 8px}
+.actions{margin-left:auto;gap:12px}
+.flat{background:none;border-color:transparent}
+.primary{background:#b398ff;border:1px solid #b99fff;color:#1d1136;font-weight:650}
+.primary:hover:not(:disabled){background:#c7b1ff;color:#1d1136}
+main{display:flex;min-height:0;flex:1}
+aside{width:var(--side);display:flex;flex:none;flex-direction:column;justify-content:space-between;border-right:1px solid var(--border);background:#1b1c23;min-height:0}
+.controls{overflow:auto;scrollbar-width:thin;padding:0 23px}
+section{padding:26px 0}
+section+section{border-top:1px solid #34353e}
+h2,h1{font-size:1rem;font-weight:600;letter-spacing:-.25px;display:flex;align-items:center;gap:10px;margin:0}
+h2{margin-bottom:22px}
+h2 i{color:var(--accent)}
+h2 svg,i svg{stroke-width:1.75}
+.row,.paneTitle{justify-content:space-between}
+label,select,input,.stepper,.unit{font-size:.875rem;color:#dbdbe6}
+input[type=number],select,.stepper,.unit{border-radius:7px;background:#24252e;border:1px solid #3c3d48;height:39px}
+input[type=number]{appearance:textfield;width:76px;text-align:center;color:#fff;font-variant-numeric:tabular-nums}
+#target{height:33px;width:66px}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
+input[type=range]{appearance:none;background:linear-gradient(90deg,var(--accent) var(--progress,75%),#40414e var(--progress,75%));height:5px;border-radius:5px;width:100%;margin:20px 0 14px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:15px;width:15px;border-radius:50%;background:#b89dff;box-shadow:0 1px 6px #17151d}
+input[type=range]::-moz-range-thumb{height:15px;width:15px;border:0;border-radius:50%;background:var(--accent)}
+.sub{font-size:.79rem;color:var(--muted)}
+#reduced{color:#bda5fc}
+.select{position:relative;margin:9px 0 20px}
+select{appearance:none;width:100%;padding:0 12px}
+.select i{position:absolute;top:10px;right:10px;pointer-events:none;color:#b8b9c8}
+.stepper,.unit,.stepper div{display:flex;align-items:center;justify-content:space-between;color:var(--muted)}
+.stepper{margin-top:9px}
+.stepper button{background:transparent;border:0;height:36px;width:37px;padding:0;color:#c9c9d4}
+.stepper i svg{width:16px}
+.stepper div{justify-content:center;gap:5px}
+.stepper input[type=number],.unit input[type=number]{background:none;border:0;height:30px;width:45px;text-align:right;padding:0 1px}
+.stepper span{width:38px}
+.unit{height:34px;width:78px;padding:0 9px 0 0;gap:5px}
+.unit input[type=number]{width:38px}
+.switch{cursor:pointer;position:relative}
+.switch input{position:absolute;right:0;opacity:0}
+.switch span{width:35px;height:20px;background:#464755;border-radius:20px;position:relative}
+.switch span:after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:100%;transition:transform .15s}
+.switch input:checked+span{background:#ab8afa}
+.switch input:checked+span:after{transform:translateX(15px)}
+.switch input:focus-visible+span{outline:2px solid white}
+#tabWidth{margin:17px 0 19px}
+#tabWidth:has(input:disabled){opacity:.42}
+.apply{padding:17px 22px 23px}
+.apply button{width:100%;height:45px;font-size:.94rem}
+#workspace{display:flex;flex:1;min-width:0;position:relative}
+.pane{position:relative;flex:1;min-width:0;overflow:hidden;isolation:isolate}
+#model{background:radial-gradient(ellipse at 47% 48%,#30313d 0%,#22232d 50%,#191a22 90%)}
+#pattern{background:radial-gradient(circle,#34353f .9px,transparent 1px) center/18px 18px,#15161d;border-left:1px solid var(--border)}
+.paneTitle{position:absolute;z-index:2;top:19px;left:22px;right:19px;pointer-events:none}
+h1 i{color:#c1c0cf}
+.tools{gap:7px;pointer-events:auto}
+.tools button,.dock button{width:34px;height:34px;padding:0;color:#c6c6d4}
+.tools button,.dock{background:#25262f;border:1px solid #3b3c47}
+button.active{background:#423559;border-color:#9c81d4;color:#d8c6ff}
+#workspace:has(.full) .pane:not(.full){display:none}
+#canvas,#paperArea{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#canvas:active,#paperArea:active{cursor:grabbing}
+#axes{position:absolute;left:14px;bottom:14px;width:70px;height:70px;pointer-events:none}
+.dock,.paperBottom,.legend{justify-content:center}
+.dock{border-radius:10px;box-shadow:0 3px 10px #0002;padding:3px;gap:1px}
+#model>.dock,.paperBottom,.legend{position:absolute;left:50%;transform:translateX(-50%);bottom:24px}
+.dock button{background:transparent;border:0;border-radius:6px}
+.dock button i svg,.tools button i svg{width:17px;height:17px}
+.dock .percent,.pager span{font-size:.84rem;font-weight:500;color:#ebebf2;min-width:49px;text-align:center;font-variant-numeric:tabular-nums}
+.dock b{width:1px;height:18px;background:#444550;margin:0 3px}
+.paperBottom{gap:14px}
+.legend{bottom:90px;white-space:nowrap;gap:20px;color:#bdbdcb;font-size:.79rem}
+.legend span{gap:7px}
+.legend b{width:22px;border-top:2px solid #d8d8e2}
+.legend span:nth-child(2) b{border-top:2px dashed #a98bef}
+.legend span:nth-child(3) b{border:0;height:2px;background:repeating-linear-gradient(90deg,#71cace 0 6px,transparent 6px 9px,#71cace 9px 11px,transparent 11px 14px)}
+#paperArea{top:72px;height:calc(100% - 198px);overflow:hidden}
+#sheet{background:white;box-shadow:0 9px 24px #0005;position:absolute;transform-origin:0 0}
+#sheet svg{width:100%;height:100%;display:block}
+#sheet g[data-piece]{cursor:pointer}
+#sheet g[data-piece]:hover .fill,#sheet g.selected .fill{fill:#c8b4ff}
+footer{flex:none;border-top:1px solid var(--border);height:39px;gap:20px;padding:0 24px;color:#b0b1c1;font-size:.79rem;background:#18191f}
+footer i svg{width:15px;height:15px}
+#state,.privacy{gap:7px}
+#state i{color:#78dabb}
+#state.changed i{color:#d6b5ff}
+#stats{gap:17px;border-left:1px solid #3c3d45;padding-left:20px}
+#stats span{display:flex;align-items:center;gap:7px}
+.privacy{margin-left:auto}
+#warnings{color:#e7c797;background:none;border:0;padding:0;font-size:inherit;height:28px}
+#drop,#busy{display:grid;place-items:center;position:absolute;inset:0;background:#161624bf;backdrop-filter:blur(4px);z-index:9;color:#ded2ff;font-weight:600}
+#drop{position:fixed;margin:10px;border:2px dashed #bda8ff;border-radius:14px;font-size:1.5rem;pointer-events:none}
+dialog{padding:25px 28px;background:#22232b;color:#f5f3ff;border:1px solid #474852;border-radius:16px;max-width:min(510px,95vw);max-height:86dvh}
+dialog::backdrop{background:#080910b3}
+dialog h2{margin:0;font-size:1.25rem}
+dialog h3{font-size:1rem;margin:20px 0 0}
+dialog p{font-size:.94rem;color:#cdcad8;line-height:1.52;margin:9px 0 14px}
+#close{width:36px;padding:0}
+@media(max-height:815px) and (min-width:761px){section{padding:19px 0}h2{margin-bottom:15px}.apply{padding:12px 21px 16px}.select{margin-bottom:15px}#tabWidth{margin:13px 0}header{height:62px}}
+@media(max-width:1100px){#axes{width:52px;height:52px;left:5px;bottom:65px}.paperBottom{gap:6px}.dock button{width:28px}.paneTitle{left:15px;right:15px}.controls{padding:0 18px}}
+@media(max-width:950px){.actions{gap:7px}header{padding:0 13px;gap:12px}.file{padding-left:12px}#guide span,.privacy{display:none}.legend{gap:10px}.legend b{width:15px}.paperBottom .dock:not(.pager) .percent{display:none}.paperBottom .dock b{display:none}}
+@media(max-width:760px){body{height:auto;overflow:auto}header{position:sticky;top:0;z-index:5;height:60px;background:#191a20}.brand{font-size:1.1rem;gap:4px}.brand svg{width:28px}.file{display:none}.actions button{padding:0 9px;height:34px;font-size:.78rem;gap:5px}main{flex-direction:column}aside{width:100%;border:0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:0 14px}section{padding:15px 0}section+section{border:0}section:nth-child(2){grid-row:1/3;grid-column:2}section:nth-child(3){border-top:1px solid var(--border)}h2{font-size:.9rem;margin-bottom:12px;gap:7px}.sub{flex-wrap:wrap;gap:4px;font-size:.74rem}label,input,select{font-size:.8rem}.select select{padding:0 24px 0 6px}.apply{padding:2px 14px 16px}.apply button{height:39px}#tabWidth{margin:10px 0}.unit{width:62px;font-size:.75rem}.unit input[type=number]{width:26px}#workspace{display:grid;grid-template-columns:1fr}.pane{height:560px;border-top:1px solid var(--border)}#model{height:450px}#axes{bottom:17px}.paperBottom{gap:16px}.paperBottom .dock:not(.pager) .percent{display:flex}.legend{gap:16px}.pane.full,#model.full{position:fixed;inset:0;z-index:7;height:100dvh}footer{flex-wrap:wrap;height:auto;padding:11px 14px;gap:8px}#stats{gap:10px;padding-left:10px}}
+@media(max-width:420px){#import i,#export i{display:none}.actions button{padding:0 8px}.controls{gap:0 12px}#target{width:47px}.stepper button{width:27px}.brand{font-size:1rem}#stats{font-size:.74rem}}
+#preview{margin-top:18px;width:100%;padding:0 6px;height:37px;color:#d1bfff;background:#2d273f;border-color:#53436e;font-size:.86rem}
+#preview:not(:disabled):hover{background:#413559}
+#preview svg{width:17px}
+#compare{display:flex;position:absolute;top:65px;left:50%;transform:translateX(-50%);z-index:2;border-radius:9px;padding:3px;background:#24252d;border:1px solid #484853;box-shadow:0 3px 8px #0003}
+#compare button{font-size:.81rem;padding:0 10px;height:31px;border-radius:6px;border:0;background:transparent}
+#compare button.active{background:#554378;color:#f8f5ff}
+#compare button:hover{background:#3c354d}
+#compare #exitPreview{padding:0 5px;margin-left:4px}
+#compare svg{width:16px}
+@media(max-height:800px) and (min-width:761px){section{padding:15px 0}#preview{margin-top:14px}#compare{top:57px}.apply{padding-top:8px}}
+@media(max-width:1024px){#compare button{font-size:.75rem;padding:0 6px}}
+@media(max-width:760px){#preview{font-size:.78rem;height:42px;white-space:normal;line-height:1.1;margin-top:12px;gap:5px}#compare{top:52px}}
+
+a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
+</style>
+</head>
+<body>
+<header>
+ <a href="./index.html" class="brand" title="Back to DeepBlueNeil projects"><svg width="37" height="37" viewBox="0 0 40 40" fill="none"><path fill="#beaaff" d="M1 8 18 14 38 3 27 28 20 23 13 36 10 19Z"/><path fill="#9068f6" d="m10 19 28-16-21 20-4 13Z"/><path fill="#7651cd" d="m13 36 4-13 5-2Z"/><path fill="#d8cafa" d="M17 23 38 3 27 28Z"/><path fill="#a282fb" d="M10 19 1 8 18 14Z"/></svg>Foldform</a>
+ <div class="file"><i data-icon="file"></i><span id="filename">Bunny.stl</span><span id="sample">Sample</span></div>
+ <div class="actions">
+  <button id="guide" class="flat" title="Papercraft guide"><i data-icon="help"></i><span>Guide</span></button>
+  <button id="import" title="Import STL file"><i data-icon="upload"></i><span>Import STL</span></button>
+  <button id="export" class="primary" disabled title="Download PDF"><i data-icon="download"></i><span>Export PDF</span></button>
+  <input type="file" id="input" accept=".stl" hidden>
+ </div>
+</header>
+<main>
+<aside>
+<div class="controls">
+<section>
+ <h2><i data-icon="mesh"></i>Simplification</h2>
+ <div class="row"><label for="target">Target faces</label><input type="number" id="target" min="4" max="320" value="240" step="1"></div>
+ <input type="range" id="range" min="4" max="320" value="240" aria-label="Target face count">
+ <div class="row sub"><span id="original">320 original</span><span id="reduced">25% reduction</span></div>
+ <button id="preview" disabled><i data-icon="eye"></i><span>Preview simplification</span></button>
+</section>
+<section>
+ <h2><i data-icon="page"></i>Page setup</h2>
+ <label for="paper">Paper size</label>
+ <div class="select"><select id="paper"><option value="210,297">A4 (210 × 297 mm)</option><option value="297,420">A3 (297 × 420 mm)</option><option value="215.9,279.4">Letter (8.5 × 11 in)</option><option value="215.9,355.6">Legal (8.5 × 14 in)</option></select><i data-icon="down"></i></div>
+ <label for="height" id="heightLabel">Model height</label>
+ <div class="stepper"><button data-for="height" data-d="-5" aria-label="Decrease height"><i data-icon="minus"></i></button><div><input id="height" type="number" min="1" max="3000" step=".1" value="140"><span>mm</span></div><button data-for="height" data-d="5" aria-label="Increase height"><i data-icon="plus"></i></button></div>
+</section>
+<section>
+ <h2><i data-icon="fold"></i>Assembly</h2>
+ <label class="row switch">Glue tabs<input type="checkbox" id="tabs" checked><span></span></label>
+ <div id="tabWidth" class="row"><label for="width">Tab width</label><div class="unit"><input type="number" id="width" min="1" max="15" step=".5" value="5"><span>mm</span></div></div>
+ <label class="row switch">Edge numbers<input type="checkbox" id="numbers" checked><span></span></label>
+</section>
+</div>
+<div class="apply"><button class="primary" id="unfold"><i data-icon="net"></i>Unfold model</button></div>
+</aside>
+<div id="workspace">
+<div id="model" class="pane">
+ <div class="paneTitle"><h1><i data-icon="cube"></i>3D Model</h1><div class="tools"><button id="wire" title="Toggle wireframe" aria-label="Toggle wireframe"><i data-icon="wire"></i></button><button class="expand" title="Expand 3D view" aria-label="Expand 3D view"><i data-icon="expand"></i></button></div></div>
+ <div id="compare" hidden><button id="sourceView">Original</button><button id="previewView">Preview</button><button id="exitPreview" aria-label="Close preview" title="Close preview"><i data-icon="close"></i></button></div>
+ <canvas id="canvas" aria-label="Interactive 3D model, drag to rotate, scroll to zoom"></canvas>
+ <canvas id="axes" width="156" height="156" aria-hidden="true"></canvas>
+ <div class="dock">
+ <button title="Zoom out" data-zoom="0.8"><i data-icon="minus"></i></button><button class="percent" title="Reset zoom">100%</button><button title="Zoom in" data-zoom="1.25"><i data-icon="plus"></i></button><b></b><button class="fit" title="Reset camera"><i data-icon="fit"></i></button>
+ </div>
+</div>
+<div id="pattern" class="pane">
+ <div class="paneTitle"><h1><i data-icon="net"></i>2D Pattern</h1><div class="tools"><button class="expand" title="Expand pattern view" aria-label="Expand pattern view"><i data-icon="expand"></i></button></div></div>
+ <div id="paperArea"><div id="sheet"></div></div>
+ <div class="legend"><span><b></b>Cut</span><span><b></b>Mountain</span><span><b></b>Valley</span></div>
+ <div class="paperBottom"><div class="dock pager">
+ <button id="prev" title="Previous page"><i data-icon="left"></i></button><span id="pages">1 / 1</span><button id="next" title="Next page"><i data-icon="right"></i></button>
+ </div>
+ <div class="dock">
+ <button title="Zoom out" data-zoom="0.8"><i data-icon="minus"></i></button><button class="percent" title="Reset zoom">100%</button><button title="Zoom in" data-zoom="1.25"><i data-icon="plus"></i></button><b></b><button class="fit" title="Fit page"><i data-icon="fit"></i></button>
+ </div></div>
+</div>
+<div id="busy">Preparing model…</div>
+</div>
+</main>
+<footer><div id="state"><i data-icon="check"></i><span>Ready</span></div><div id="stats"></div><button id="warnings" hidden></button><span class="privacy"><i data-icon="lock"></i>Processed locally</span></footer>
+<div id="drop" hidden>Drop your STL here</div>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close" class="flat" aria-label="Close"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
+<template id="instructions">
+<p>Start with the bunny or drop a binary or ASCII STL anywhere in the window. A closed, watertight mesh works best. Your file stays in this browser.</p>
+<h3>1. Simplify and unfold</h3><p>Choose a target face count. Fewer triangles make larger, easier folds. The actual count can vary to preserve the surface. Use <strong>Preview simplification</strong> to compare the working mesh and the reduced model without changing your paper pattern. Adjust the target and choose <strong>Update preview</strong> to try again. Set the finished height in millimetres, then choose <strong>Unfold model</strong>. STL files are treated as Z-up. Large models start scaled down to 150 mm along their longest axis.</p>
+<h3>2. Inspect the pieces</h3><p>Drag to rotate the model. Scroll to zoom either view and drag the paper to pan. Click a piece in either view to highlight it in both. Click empty space to clear. Use the corner buttons to expand a view.</p>
+<h3>3. Print and assemble</h3><p>Export the PDF and print at <strong>actual size (100%)</strong> on the selected paper. Check the 20 mm scale mark. Cut solid outlines, score dashed lines and fold with the printed side facing out. Mountain folds point towards you and valley folds away. Fold the tabs inward and glue equal numbers together. For missing tabs, use a strip of paper behind the seam.</p>
+<p>Import limit of 30 MB and 500,000 triangles. Large files are pre-simplified, and the target is capped at 2,000 faces. Check thin parts and fine details before printing.</p>
+<button id="restore"><i data-icon="cube"></i>Load sample bunny</button>
+</template>
+<script id="workerSource" type="text/plain">
+"use strict"
+const add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),
+ dot=(a,b)=>a.reduce((x,y,i)=>x+y*b[i],0),lengthOf=a=>Math.sqrt(dot(a,a)),unit=a=>mul(a,1/(lengthOf(a)||1)),
+ cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],
+ norm=(v,[a,b,c])=>cross(sub(v[b],v[a]),sub(v[c],v[a])),
+ edgeKey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+function bounds(v){
+ let lo=[Infinity,Infinity,Infinity],hi=mul(lo,-1)
+ for(let p of v) for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])}
+ return {lo,hi,size:sub(hi,lo),center:mul(add(lo,hi),.5)}
+}
+function compact(v,f){
+ let out=[],map=new Map()
+ return {v:out,f:f.map(t=>t.map(i=>{if(!map.has(i)){map.set(i,out.length);out.push(v[i])}return map.get(i)}))}
+}
+function clean(v,f,res){
+ const m=new Map(),remap=[],w=[],seen=new Set(),faces=[]
+ for(let p of v){
+  let k=p.map(x=>Math.round(x/res)).join()
+  if(!m.has(k)){m.set(k,w.length);w.push(p)}
+  remap.push(m.get(k))
+ }
+ for(let t of f){
+  let a=t.map(i=>remap[i])
+  if(a[0]===a[1]||a[1]===a[2]||a[2]===a[0]||lengthOf(norm(w,a))<1e-10)continue
+  let id=a.slice().sort((x,y)=>x-y).join()
+  if(!seen.has(id)){seen.add(id);faces.push(a)}
+ }
+ return compact(w,faces)
+}
+function edgesOf(f){
+ let edges=new Map()
+ f.forEach((t,i)=>t.forEach((a,j)=>{
+  let b=t[(j+1)%3],key=edgeKey(a,b)
+  if(!edges.has(key))edges.set(key,[])
+  edges.get(key).push({i,a,b,j})
+ }))
+ return edges
+}
+function orient(mesh){
+ const {v,f}=mesh,edges=edgesOf(f),seen=new Int8Array(f.length)
+ for(let i=0;i<f.length;i++){
+  if(seen[i])continue
+  seen[i]=1
+  let queue=[i],vol=0,closed=true
+  for(let k=0;k<queue.length;k++){
+   let n=queue[k],t=f[n]
+   vol+=seen[n]*dot(v[t[0]],norm(v,t))
+   for(let j=0;j<3;j++){
+    let e=edges.get(edgeKey(t[j],t[(j+1)%3]))
+    if(e.length!==2){closed=false;continue}
+    let other=e[0].i===n?e[1]:e[0]
+    if(!seen[other.i]){
+     seen[other.i]=seen[n]*(t[j]===other.a?-1:1);queue.push(other.i)
+    }
+   }
+  }
+  for(let n of queue)if(seen[n]*(closed&&vol<0?-1:1)<0)f[n].reverse()
+ }
+ return mesh
+}
+function readSTL(buffer){
+ const v=[],f=[],data=new DataView(buffer),N=buffer.byteLength>=84?data.getUint32(80,true):0
+ function push(p){
+  if(!p.every(x=>Number.isFinite(x)&&Math.abs(x)<1e20))throw Error('Invalid STL coordinates.')
+  v.push(p)
+  if(v.length%3===0)f.push([v.length-3,v.length-2,v.length-1])
+ }
+ if(N&&84+50*N<=buffer.byteLength){
+  if(N>500000)throw Error('Please reduce this STL to 500,000 triangles or fewer before importing.')
+  for(let i=0;i<N;i++)for(let j=0;j<3;j++){
+   let k=96+i*50+j*12;push([0,4,8].map(d=>data.getFloat32(k+d,true)))
+  }
+ }else{
+  const s=new TextDecoder().decode(buffer)
+  if(!/^\s*solid/i.test(s))throw Error('That file does not look like a valid STL.')
+  for(let m of s.matchAll(/\bvertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)/gi))push(m.slice(1).map(Number))
+  if(v.length>1500000)throw Error('Please reduce the model to 500,000 triangles or fewer.')
+ }
+ if(!f.length||v.length%3)throw Error('No complete triangles found in this STL.')
+ const {center,size}=bounds(v),max=Math.max(...size)
+ if(!max)throw Error('This model has no measurable size.')
+ for(let i=0;i<v.length;i++)v[i]=mul(sub(v[i],center),100/max)
+ let mesh=clean(v,f,1e-5)
+ if(!mesh.f.length)throw Error('The STL contains no usable faces.')
+ mesh.count=mesh.f.length;mesh.original=size
+ if(mesh.count>40000){
+  let r=.2,m=mesh
+  while(m.f.length>40000){m=clean(mesh.v,mesh.f,r);r*=1.45}
+  if(!m.f.length)throw Error('This mesh lost all detail during reduction. Try a smaller, closed STL.')
+  mesh={...mesh,...m}
+ }
+ return orient(mesh)
+}
+// Quadric error edge collapses with boundary constraints and a link test.
+function simplify(mesh,target){
+ let v=mesh.v.slice(),f=mesh.f.map(t=>t.slice()),count=f.length
+ if(target>=count)return {v,f}
+ const q=v.map(()=>new Float64Array(10)),adj=v.map(()=>new Set()),version=new Int32Array(v.length)
+ function plane(ids,n,weight){
+  let [a,b,c]=n,d=-dot(n,v[ids[0]]),row=[a*a,a*b,a*c,a*d,b*b,b*c,b*d,c*c,c*d,d*d]
+  for(let id of ids)for(let i=0;i<10;i++)q[id][i]+=row[i]*weight
+ }
+ f.forEach((t,i)=>{for(let j of t)adj[j].add(i);plane(t,unit(norm(v,t)),1)})
+ let heap=[]
+ function insert(a,b){
+  let [A,B,C,D,E,F,G,H,I,J]=q[a].map((x,i)=>x+q[b][i])
+  const det=A*(E*H-F*F)-B*(B*H-C*F)+C*(B*F-C*E)
+  let mid=mul(add(v[a],v[b]),.5),points=[mid,v[a],v[b]],dist=dot(sub(v[a],v[b]),sub(v[a],v[b]))
+  if(Math.abs(det)>1e-10){
+   let p=mul([(E*H-F*F)*D+(C*F-B*H)*G+(B*F-C*E)*I,(C*F-B*H)*D+(A*H-C*C)*G+(B*C-A*F)*I,(B*F-C*E)*D+(B*C-A*F)*G+(A*E-B*B)*I],-1/det)
+   if(dot(sub(p,mid),sub(p,mid))<dist)points.push(p)
+  }
+  let cost=Infinity,pos
+  for(let p of points){
+   let [x,y,z]=p,err=A*x*x+E*y*y+H*z*z+2*(B*x*y+C*x*z+D*x+F*y*z+G*y+I*z)+J
+   if(err<cost){cost=err;pos=p}
+  }
+  cost+=dist*.0009
+  let item={cost,a,b,pos,va:version[a],vb:version[b]},k=heap.length
+  while(k>0){let j=(k-1)>>1;if(heap[j].cost<=cost)break;heap[k]=heap[j];k=j}
+  heap[k]=item
+ }
+ function pop(){
+  let top=heap[0],last=heap.pop(),i=0
+  if(heap.length){
+   while(2*i+1<heap.length){
+    let j=2*i+1;if(j+1<heap.length&&heap[j+1].cost<heap[j].cost)j++
+    if(heap[j].cost>=last.cost)break
+    heap[i]=heap[j];i=j
+   }
+   heap[i]=last
+  }
+  return top
+ }
+ const edges=edgesOf(f)
+ for(let e of edges.values())if(e.length===1){
+  let {a,b,i}=e[0];plane([a,b],unit(cross(sub(v[a],v[b]),norm(v,f[i]))),100)
+ }
+ for(let [{a,b}] of edges.values())insert(a,b)
+ function neighbors(a){let set=new Set();for(let i of adj[a])for(let j of f[i])if(j!==a)set.add(j);return set}
+ while(count>target&&heap.length){
+  const {a,b,va,vb,pos}=pop()
+  if(version[a]!==va||version[b]!==vb)continue
+  let shared=[...adj[a]].filter(i=>adj[b].has(i))
+  if(!shared.length||shared.length>2)continue
+  let sa=neighbors(a),sb=neighbors(b)
+  if([...sa].filter(x=>sb.has(x)).length!==shared.length)continue
+  if(shared.length===2&&((sa.size===3&&sb.size===3)||(sa.size>adj[a].size&&sb.size>adj[b].size)))continue
+  let touched=new Set([...adj[a],...adj[b]]),ok=true
+  for(let i of touched){
+   if(shared.includes(i))continue
+   let t=f[i],old=norm(v,t),n=norm(t.map(j=>j===a||j===b?pos:v[j]),[0,1,2])
+   if(dot(n,old)<=.12*lengthOf(n)*lengthOf(old)){ok=false;break}
+  }
+  if(!ok)continue
+  version[a]++;version[b]++;v[a]=pos
+  for(let j=0;j<10;j++)q[a][j]+=q[b][j]
+  for(let i of shared){for(let j of f[i])adj[j].delete(i);f[i]=null;count--}
+  for(let i of adj[b]){f[i]=f[i].map(x=>x===b?a:x);adj[a].add(i)}
+  adj[b].clear()
+  for(let j of neighbors(a))insert(a,j)
+ }
+ return compact(v,f.filter(Boolean))
+}
+
+const perp=([x,y])=>[-y,x]
+function box(ps){
+ let x=Infinity,y=Infinity,r=-Infinity,b=-Infinity
+ for(let p of ps){x=Math.min(x,p[0]);y=Math.min(y,p[1]);r=Math.max(r,p[0]);b=Math.max(b,p[1])}
+ return {x,y,r,b,w:r-x,h:b-y}
+}
+function apart(a,b){return a.r<=b.x+1e-6||a.x>=b.r-1e-6||a.b<=b.y+1e-6||a.y>=b.b-1e-6}
+function overlap(a,b){
+ if(apart(a.box,b.box))return false
+ for(let t of [a,b]){
+  let s=t===a?b:a
+  for(let i=0;i<t.p.length;i++){
+   let [x,y]=t.p[i],[u,v]=t.p[(i+1)%t.p.length]
+   if(s.p.every(([j,k])=>(u-x)*(k-y)-(v-y)*(j-x)>=-1e-6))return false
+  }
+ }
+ return true
+}
+function polygon(p,i){return {p,box:box(p),i}}
+function mapLine(a,b,c,d){
+ let [x,y]=unit(sub(b,a)),[u,v]=unit(sub(d,c)),co=x*u+y*v,si=x*v-y*u
+ return ([s,t])=>[c[0]+(s-a[0])*co-(t-a[1])*si,c[1]+(t-a[1])*co+(s-a[0])*si]
+}
+function rotations(points,W,H){
+ let options=[]
+ for(let i=0;i<24;i++){
+  let a=i*Math.PI/24,c=Math.cos(a),s=Math.sin(a),turn=([x,y])=>[x*c-y*s,y*c+x*s]
+  let b=box(points.map(turn))
+  if(b.w<=W+1e-6&&b.h<=H+1e-6)options.push({...b,turn})
+ }
+ return options.sort((a,b)=>a.w*a.h-b.w*b.h)
+}
+function unfold(mesh,opts){
+ // Different spanning forests free up different seams for gluing.
+ let best,score=Infinity
+ for(let angleWeight of [.5,.4,.025]){
+  const n=buildNet(mesh,opts,angleWeight)
+  const cost=n.missing*10+n.pages.length*2+n.small*.25+n.groupPages.length*.2
+  if(cost<score){score=cost;best=n}
+  if(!best.missing||mesh.f.length>900)break
+ }
+ return best
+}
+function buildNet(mesh,opts,angleWeight){
+ let {f,v}=mesh,{width,height,tab,dimension}=opts
+ let size=bounds(v).size,scale=dimension/(size[2]||Math.max(...size))
+ v=v.map(p=>mul(p,scale))
+ let W=width-18,H=height-22,pad=tab+1,MW=W-2*pad,MH=H-2*pad
+ const parts=[],which=[],normals=f.map(t=>unit(norm(v,t))),edges=edgesOf(f),links=[],joins=new Set()
+ let open=0,bad=0
+ for(let [id,e] of edges){
+  if(e.length!==2){if(e.length===1)open++;else bad++;continue}
+  let [a,b]=e,cos=dot(normals[a.i],normals[b.i])
+  if(a.a!==b.b){bad++;continue}
+  let len=lengthOf(sub(v[a.a],v[a.b]))
+  links.push({id,a,b,len,cos,score:len*((1-angleWeight)+angleWeight*Math.max(-.8,cos))*(cos>.999999?6:1)})
+ }
+ let faces=f.map(([a,b,c],i)=>{
+  let u=sub(v[b],v[a]),w=sub(v[c],v[a]),l=lengthOf(u),x=dot(w,unit(u)),h=lengthOf(cross(u,w))/l
+  let tri=polygon([[0,0],[l,0],[x,-h]],i)
+  parts[i]=[tri];which[i]=i
+  return tri
+ })
+ const line=e=>[faces[e.i].p[e.j],faces[e.i].p[(e.j+1)%3]]
+ links.sort((a,b)=>b.score-a.score)
+ for(let {id,a,b} of links){
+  let A=which[a.i],B=which[b.i]
+  if(A===B)continue
+  if(parts[A].length+parts[B].length>40&&links.length>90&&dot(normals[a.i],normals[b.i])<.999999)continue
+  if(parts[A].length<parts[B].length){[A,B]=[B,A];[a,b]=[b,a]}
+  let transform=mapLine(...line(b),...line(a).reverse())
+  let moved=parts[B].map(t=>polygon(t.p.map(transform),t.i))
+  if(moved.some(t=>parts[A].some(s=>overlap(s,t))))continue
+  let all=parts[A].concat(moved),points=all.flatMap(t=>t.p),bounds=box(points)
+  if((bounds.w>MW||bounds.h>MH)&&!rotations(points,MW,MH).length)continue
+  joins.add(id);parts[A]=all;parts[B]=[]
+  for(let t of moved){faces[t.i]=t;which[t.i]=A}
+ }
+ let groups=parts.filter(p=>p.length).map((tris,i)=>{
+  tris.forEach(t=>which[t.i]=i)
+  return {tris,tabs:[],cuts:[],folds:[],numbers:[],id:i}
+ })
+ let pairs=0,missing=0,small=0,missingIds=[]
+ const group=e=>groups[which[e.i]]
+ function makeTab(e,depth,taper,inset=0){
+  let [a,b]=line(e),d=unit(sub(b,a)),n=perp(d),w=Math.min(depth*taper,lengthOf(sub(b,a))*.48)
+  let start=add(a,mul(d,inset)),end=add(b,mul(d,-inset))
+  w=Math.min(w,lengthOf(sub(end,start))*.44)
+  let tabShape=polygon([start,add(add(start,mul(n,depth)),mul(d,w)),add(add(end,mul(n,depth)),mul(d,-w)),end])
+  let g=group(e)
+  if(g.tris.some(t=>overlap(t,tabShape))||g.tabs.some(t=>overlap(t,tabShape)))return null
+  return tabShape
+ }
+ function label(e,num,len,depth,shape){
+  const [a,b]=line(e),d=unit(sub(b,a)),r=perp(d)
+  const region=depth?shape.p:faces[e.i].p,center=mul(add(a,b),.5)
+  const half=String(num).length*.29+.1
+  let size=2.55,pos=center
+  // Keep the bounding box of each label inside its own face or tab.
+  function fits(q){
+   return region.every((p,i)=>{
+    const normal=perp(unit(sub(region[(i+1)%region.length],p)))
+    const extent=size*(Math.abs(dot(normal,d))*half+Math.abs(dot(normal,r))*.45)
+    return dot(sub(p,q),normal)>=extent+.06
+   })
+  }
+  search:for(;size>.56;size*=.90){
+   for(let offset of depth?[depth*.46,depth*.35,size*.56]:[-size*.86,-size*.64]){
+    let base=add(center,mul(r,offset))
+    for(let shift of [0,.08,-.08,.17,-.17,.26,-.26]){
+     let q=add(base,mul(d,shift*len))
+     if(fits(q)){pos=q;break search}
+    }
+   }
+  }
+  if(size<1.35)small++
+  if(size<=.56)pos=add(center,mul(r,depth?depth*.45:-.42))
+  let angle=Math.atan2(d[1],d[0])*180/Math.PI
+  group(e).numbers.push({pos,num,size:Math.max(.55,size),angle})
+ }
+ const matched=new Set()
+ for(let {a,b,id,len,cos} of links){
+  matched.add(id)
+  let [p,q]=line(a),[u,w]=line(b)
+  if(joins.has(id)||(group(a)===group(b)&&lengthOf(sub(p,w))<1e-5&&lengthOf(sub(q,u))<1e-5)){
+   if(cos<.999999){
+    let side=dot(normals[a.i],sub(v[f[b.i][(b.j+2)%3]],v[a.a]))
+    group(a).folds.push({p:[p,q],type:side>0?'valley':'mountain'})
+   }
+   continue
+  }
+  pairs++
+  let owner=null,depth=0,chosen
+  if(tab){
+   for(let ratio of [1,.7,.45,.25]){
+    let h=Math.min(tab,len*.48)*ratio
+    if(h<.55)break
+    for(let e of [a,b]){
+     let shape=makeTab(e,h,.65)||makeTab(e,h,1.7)||makeTab(e,h,6)
+     if(!shape&&len>=5)shape=makeTab(e,h,.52,len*.15)||makeTab(e,h,.65,len*.26)
+     if(shape){group(e).tabs.push(shape);owner=e;depth=h;chosen=shape;break}
+    }
+    if(owner)break
+   }
+   if(!owner){missing++;missingIds.push(pairs)}
+  }
+  for(let e of [a,b]){
+   if(owner===e){
+    const [x,y]=line(e),u=chosen.p[0],w=chosen.p[3]
+    if(lengthOf(sub(x,u))>1e-6)group(e).cuts.push([x,u],[w,y])
+    group(e).folds.push({p:[u,w],type:'tab'})
+   }
+   else group(e).cuts.push(line(e))
+   label(e,pairs,len,owner===e?depth:0,chosen)
+  }
+ }
+ for(let [id,es] of edges)if(!matched.has(id))for(let e of es)group(e).cuts.push(line(e))
+ for(let g of groups){
+  g.options=rotations(g.tris.concat(g.tabs).flatMap(t=>t.p),W,H)
+  if(!g.options.length)throw Error('A triangle is too large for this sheet. Reduce the model size or select a larger paper size.')
+ }
+ // Place large pieces first. Retain maximal free rectangles after every placement.
+ let pages=[],gap=3
+ for(let g of groups.slice().sort((a,b)=>b.options[0].w*b.options[0].h-a.options[0].w*a.options[0].h)){
+  let best
+  for(let i=0;i<=pages.length;i++){
+   if(i===pages.length)pages.push({pieces:[],free:[{x:9,y:9,w:W+gap,h:H+gap}]})
+   let page=pages[i],score=Infinity
+   for(let r of page.free)for(let opt of g.options){
+    let w=opt.w+gap,h=opt.h+gap
+    if(w>r.w+1e-6||h>r.h+1e-6)continue
+    let val=(r.y+h)*.42+r.x*.15+w*h/90+Math.min(r.w-w,r.h-h)*.55
+    if(val<score){best={x:r.x,y:r.y,w,h,opt,page,i};score=val}
+   }
+   if(best)break
+  }
+  let {page,x,y,w,h,opt,i}=best
+  let free=[]
+  for(let r of page.free){
+   let right=r.x+r.w,bottom=r.y+r.h
+   if(right<=x||bottom<=y||r.x>=x+w||r.y>=y+h){free.push(r);continue}
+   if(x>r.x)free.push({...r,w:x-r.x})
+   if(x+w<right)free.push({...r,x:x+w,w:right-x-w})
+   if(y>r.y)free.push({...r,h:y-r.y})
+   if(y+h<bottom)free.push({...r,y:y+h,h:bottom-y-h})
+  }
+  page.free=free.filter((r,i)=>r.w>gap&&r.h>gap&&!free.some((s,j)=>i!==j&&r.x>=s.x&&r.y>=s.y&&r.x+r.w<=s.x+s.w&&r.y+r.h<=s.y+s.h&&(i>j||s.w*s.h>r.w*r.h)))
+  let transform=p=>add(opt.turn(p),[x-opt.x,y-opt.y])
+  for(let t of [...g.tris,...g.tabs,...g.folds])t.p=t.p.map(transform)
+  g.cuts=g.cuts.map(l=>l.map(transform))
+  let dir=opt.turn([1,0])
+  for(let n of g.numbers){
+   n.pos=transform(n.pos);n.angle=(n.angle+Math.atan2(dir[1],dir[0])*180/Math.PI+450)%180-90
+  }
+  delete g.options;g.page=i;page.pieces.push(g)
+ }
+ return {pages,which,groupPages:groups.map(g=>g.page),pairs,missing,missingIds,small,open,bad,size:mul(size,scale),width,height}
+}
+
+let original,last,lastTarget
+onmessage=({data})=>{
+ try{
+  let {buf,sample,opts,target}=data
+  let src=buf?readSTL(buf):sample?orient(sample):original
+  if(buf||sample){
+   let count=src.count||src.f.length
+   target=Math.min(src.f.length,320,Math.max(Math.min(16,count),Math.round(count*.75)))
+   if(buf){
+    const size=src.original
+    opts.dimension=Math.max(1,Math.round((size[2]||Math.max(...size))*Math.min(1,150/Math.max(...size))*10)/10)
+   }
+  }
+  let mesh=src===original&&lastTarget===target?last:simplify(src,target)
+  if(mesh.f.length>4500)throw Error('Too many disconnected or complex faces. Try a cleaner, closed STL.')
+  if(data.preview){
+   last=mesh;lastTarget=target
+   postMessage({preview:true,mesh,target,base:{v:src.v,f:src.f}})
+   return
+  }
+  let net=unfold(mesh,opts)
+  original=src;last=mesh;lastTarget=target
+  postMessage({mesh,net,opts,target,count:src.count||src.f.length,available:src.f.length})
+ }catch(e){postMessage({error:e.message})}
+}
+
+</script>
+<script>
+"use strict"
+const add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),
+ dot=(a,b)=>a.reduce((x,y,i)=>x+y*b[i],0),lengthOf=a=>Math.sqrt(dot(a,a)),unit=a=>mul(a,1/(lengthOf(a)||1)),
+ cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],
+ norm=(v,[a,b,c])=>cross(sub(v[b],v[a]),sub(v[c],v[a])),
+ edgeKey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+function bounds(v){
+ let lo=[Infinity,Infinity,Infinity],hi=mul(lo,-1)
+ for(let p of v) for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])}
+ return {lo,hi,size:sub(hi,lo),center:mul(add(lo,hi),.5)}
+}
+function compact(v,f){
+ let out=[],map=new Map()
+ return {v:out,f:f.map(t=>t.map(i=>{if(!map.has(i)){map.set(i,out.length);out.push(v[i])}return map.get(i)}))}
+}
+function clean(v,f,res){
+ const m=new Map(),remap=[],w=[],seen=new Set(),faces=[]
+ for(let p of v){
+  let k=p.map(x=>Math.round(x/res)).join()
+  if(!m.has(k)){m.set(k,w.length);w.push(p)}
+  remap.push(m.get(k))
+ }
+ for(let t of f){
+  let a=t.map(i=>remap[i])
+  if(a[0]===a[1]||a[1]===a[2]||a[2]===a[0]||lengthOf(norm(w,a))<1e-10)continue
+  let id=a.slice().sort((x,y)=>x-y).join()
+  if(!seen.has(id)){seen.add(id);faces.push(a)}
+ }
+ return compact(w,faces)
+}
+function edgesOf(f){
+ let edges=new Map()
+ f.forEach((t,i)=>t.forEach((a,j)=>{
+  let b=t[(j+1)%3],key=edgeKey(a,b)
+  if(!edges.has(key))edges.set(key,[])
+  edges.get(key).push({i,a,b,j})
+ }))
+ return edges
+}
+function orient(mesh){
+ const {v,f}=mesh,edges=edgesOf(f),seen=new Int8Array(f.length)
+ for(let i=0;i<f.length;i++){
+  if(seen[i])continue
+  seen[i]=1
+  let queue=[i],vol=0,closed=true
+  for(let k=0;k<queue.length;k++){
+   let n=queue[k],t=f[n]
+   vol+=seen[n]*dot(v[t[0]],norm(v,t))
+   for(let j=0;j<3;j++){
+    let e=edges.get(edgeKey(t[j],t[(j+1)%3]))
+    if(e.length!==2){closed=false;continue}
+    let other=e[0].i===n?e[1]:e[0]
+    if(!seen[other.i]){
+     seen[other.i]=seen[n]*(t[j]===other.a?-1:1);queue.push(other.i)
+    }
+   }
+  }
+  for(let n of queue)if(seen[n]*(closed&&vol<0?-1:1)<0)f[n].reverse()
+ }
+ return mesh
+}
+function readSTL(buffer){
+ const v=[],f=[],data=new DataView(buffer),N=buffer.byteLength>=84?data.getUint32(80,true):0
+ function push(p){
+  if(!p.every(x=>Number.isFinite(x)&&Math.abs(x)<1e20))throw Error('Invalid STL coordinates.')
+  v.push(p)
+  if(v.length%3===0)f.push([v.length-3,v.length-2,v.length-1])
+ }
+ if(N&&84+50*N<=buffer.byteLength){
+  if(N>500000)throw Error('Please reduce this STL to 500,000 triangles or fewer before importing.')
+  for(let i=0;i<N;i++)for(let j=0;j<3;j++){
+   let k=96+i*50+j*12;push([0,4,8].map(d=>data.getFloat32(k+d,true)))
+  }
+ }else{
+  const s=new TextDecoder().decode(buffer)
+  if(!/^\s*solid/i.test(s))throw Error('That file does not look like a valid STL.')
+  for(let m of s.matchAll(/\bvertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)/gi))push(m.slice(1).map(Number))
+  if(v.length>1500000)throw Error('Please reduce the model to 500,000 triangles or fewer.')
+ }
+ if(!f.length||v.length%3)throw Error('No complete triangles found in this STL.')
+ const {center,size}=bounds(v),max=Math.max(...size)
+ if(!max)throw Error('This model has no measurable size.')
+ for(let i=0;i<v.length;i++)v[i]=mul(sub(v[i],center),100/max)
+ let mesh=clean(v,f,1e-5)
+ if(!mesh.f.length)throw Error('The STL contains no usable faces.')
+ mesh.count=mesh.f.length;mesh.original=size
+ if(mesh.count>40000){
+  let r=.2,m=mesh
+  while(m.f.length>40000){m=clean(mesh.v,mesh.f,r);r*=1.45}
+  if(!m.f.length)throw Error('This mesh lost all detail during reduction. Try a smaller, closed STL.')
+  mesh={...mesh,...m}
+ }
+ return orient(mesh)
+}
+// Quadric error edge collapses with boundary constraints and a link test.
+function simplify(mesh,target){
+ let v=mesh.v.slice(),f=mesh.f.map(t=>t.slice()),count=f.length
+ if(target>=count)return {v,f}
+ const q=v.map(()=>new Float64Array(10)),adj=v.map(()=>new Set()),version=new Int32Array(v.length)
+ function plane(ids,n,weight){
+  let [a,b,c]=n,d=-dot(n,v[ids[0]]),row=[a*a,a*b,a*c,a*d,b*b,b*c,b*d,c*c,c*d,d*d]
+  for(let id of ids)for(let i=0;i<10;i++)q[id][i]+=row[i]*weight
+ }
+ f.forEach((t,i)=>{for(let j of t)adj[j].add(i);plane(t,unit(norm(v,t)),1)})
+ let heap=[]
+ function insert(a,b){
+  let [A,B,C,D,E,F,G,H,I,J]=q[a].map((x,i)=>x+q[b][i])
+  const det=A*(E*H-F*F)-B*(B*H-C*F)+C*(B*F-C*E)
+  let mid=mul(add(v[a],v[b]),.5),points=[mid,v[a],v[b]],dist=dot(sub(v[a],v[b]),sub(v[a],v[b]))
+  if(Math.abs(det)>1e-10){
+   let p=mul([(E*H-F*F)*D+(C*F-B*H)*G+(B*F-C*E)*I,(C*F-B*H)*D+(A*H-C*C)*G+(B*C-A*F)*I,(B*F-C*E)*D+(B*C-A*F)*G+(A*E-B*B)*I],-1/det)
+   if(dot(sub(p,mid),sub(p,mid))<dist)points.push(p)
+  }
+  let cost=Infinity,pos
+  for(let p of points){
+   let [x,y,z]=p,err=A*x*x+E*y*y+H*z*z+2*(B*x*y+C*x*z+D*x+F*y*z+G*y+I*z)+J
+   if(err<cost){cost=err;pos=p}
+  }
+  cost+=dist*.0009
+  let item={cost,a,b,pos,va:version[a],vb:version[b]},k=heap.length
+  while(k>0){let j=(k-1)>>1;if(heap[j].cost<=cost)break;heap[k]=heap[j];k=j}
+  heap[k]=item
+ }
+ function pop(){
+  let top=heap[0],last=heap.pop(),i=0
+  if(heap.length){
+   while(2*i+1<heap.length){
+    let j=2*i+1;if(j+1<heap.length&&heap[j+1].cost<heap[j].cost)j++
+    if(heap[j].cost>=last.cost)break
+    heap[i]=heap[j];i=j
+   }
+   heap[i]=last
+  }
+  return top
+ }
+ const edges=edgesOf(f)
+ for(let e of edges.values())if(e.length===1){
+  let {a,b,i}=e[0];plane([a,b],unit(cross(sub(v[a],v[b]),norm(v,f[i]))),100)
+ }
+ for(let [{a,b}] of edges.values())insert(a,b)
+ function neighbors(a){let set=new Set();for(let i of adj[a])for(let j of f[i])if(j!==a)set.add(j);return set}
+ while(count>target&&heap.length){
+  const {a,b,va,vb,pos}=pop()
+  if(version[a]!==va||version[b]!==vb)continue
+  let shared=[...adj[a]].filter(i=>adj[b].has(i))
+  if(!shared.length||shared.length>2)continue
+  let sa=neighbors(a),sb=neighbors(b)
+  if([...sa].filter(x=>sb.has(x)).length!==shared.length)continue
+  if(shared.length===2&&((sa.size===3&&sb.size===3)||(sa.size>adj[a].size&&sb.size>adj[b].size)))continue
+  let touched=new Set([...adj[a],...adj[b]]),ok=true
+  for(let i of touched){
+   if(shared.includes(i))continue
+   let t=f[i],old=norm(v,t),n=norm(t.map(j=>j===a||j===b?pos:v[j]),[0,1,2])
+   if(dot(n,old)<=.12*lengthOf(n)*lengthOf(old)){ok=false;break}
+  }
+  if(!ok)continue
+  version[a]++;version[b]++;v[a]=pos
+  for(let j=0;j<10;j++)q[a][j]+=q[b][j]
+  for(let i of shared){for(let j of f[i])adj[j].delete(i);f[i]=null;count--}
+  for(let i of adj[b]){f[i]=f[i].map(x=>x===b?a:x);adj[a].add(i)}
+  adj[b].clear()
+  for(let j of neighbors(a))insert(a,j)
+ }
+ return compact(v,f.filter(Boolean))
+}
+
+</script>
+<script>
+const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d')
+let previewData=null,showBase=false,result,page=0,selected=-1,wire=false,azimuth=.62,elevation=.185,zoom=1,hits=[]
+function draw(){
+ if(!result||!canvas.clientWidth)return
+ const W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2)
+ canvas.width=W*dpr;canvas.height=H*dpr
+ ctx.setTransform(dpr,0,0,dpr,0,0)
+ const {net}=result
+ const {v,f}=previewData?(showBase?previewData.base:previewData.mesh):result.mesh
+ const b=bounds(v),c=Math.cos(azimuth),s=Math.sin(azimuth),u=Math.cos(elevation),t=Math.sin(elevation)
+ const right=[c,-s,0],up=[t*s,t*c,u],front=[-u*s,-u*c,t]
+ const rot=p=>[dot(p,right),-dot(p,up),dot(p,front)]
+ let corners=v.map(p=>rot(sub(p,b.center))),bb=bounds(corners)
+ const scale=Math.min(W*.81/(bb.size[0]||1),(previewData?Math.min(H*.69,Math.max(120,H-200)):H*.69)/(bb.size[1]||1))*zoom
+ const project=p=>[(p[0]-bb.center[0])*scale+W/2,(p[1]-bb.center[1])*scale+(previewData?Math.max(H*.482,Math.min(H*.53,H*.5+10)):H*.482),p[2]]
+ let q=corners.map(project)
+ const ground=(x,y)=>project(rot([x,y,-b.size[2]/2]))
+ let [gx,gy]=ground(0,0),span=Math.max(...b.size)
+ if(elevation>.04){
+  ctx.save()
+  const fade=ctx.createLinearGradient(0,gy-H*.4,0,gy+H*.22)
+  fade.addColorStop(0,'#999aba00');fade.addColorStop(.6,'#999aba29');fade.addColorStop(1,'#999aba00')
+  ctx.lineWidth=.8;ctx.strokeStyle=fade;ctx.beginPath()
+  for(let i=-40;i<=40;i++)for(let order=0;order<2;order++){
+   const pt=k=>ground(...(order?[i,k]:[k,i]).map(a=>a*span/12))
+   let a=pt(-45),b=pt(45)
+   ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])
+  }
+  ctx.stroke()
+  ctx.translate(gx,gy);ctx.scale(scale*Math.max(b.size[0],b.size[1])*.7,scale*Math.max(b.size[0],b.size[1])*(.06+.45*t))
+  let gradient=ctx.createRadialGradient(0,0,0,0,0,1)
+  gradient.addColorStop(0,'#070614de');gradient.addColorStop(.56,'#0c0b1966');gradient.addColorStop(1,'#0c0b1900')
+  ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
+ hits=[]
+ let tris=f.map((a,i)=>{
+  let n=rot(unit(norm(v,a))),p=a.map(j=>q[j])
+  if(n[2]<0){if(!net.open&&!net.bad)return null;n=mul(n,-1)}
+  const light=dot(n,[-.44,-.79,.43]),fill=dot(n,[.78,-.32,-.53])
+  const shade=Math.min(1,Math.max(0,.32+.56*light+.13*Math.max(0,fill)+.1*n[2]+.065*(-n[1])))
+  const palette=[[59,44,108],[108,82,177],[161,130,229],[197,174,255],[232,221,255]]
+  const index=Math.min(3,Math.floor(shade*4)),col=palette[index].map((x,i)=>Math.round(x+(palette[index+1][i]-x)*(shade*4-index)))
+  const active=net.which[i]===selected
+  let color=active?[117+shade*110,177+shade*70,200+shade*55]:selected<0?col:col.map(c=>c*.59)
+  return {p,i,color:'rgb('+color.join(',')+')',z:p.reduce((r,p)=>r+p[2],0)}
+ }).filter(Boolean).sort((a,b)=>a.z-b.z)
+ for(let {p,i,color} of tris){
+  const path=new Path2D()
+  for(let a of p)path.lineTo(a[0],a[1])
+  path.closePath();ctx.fillStyle=color;ctx.fill(path)
+  ctx.strokeStyle=wire?'rgba(35,25,63,.8)':color;ctx.lineWidth=wire?1.1:.75;ctx.lineJoin='round';ctx.stroke(path)
+  if(!previewData)hits.push({path,i})
+ }
+ const ac=$('axes').getContext('2d')
+ ac.setTransform(2,0,0,2,78,78);ac.clearRect(-39,-39,78,78);ac.font='bold 11px Arial';ac.textAlign='center';ac.textBaseline='middle'
+ ;[[1,0,0],[0,1,0],[0,0,1]].forEach((a,i)=>{
+  const [x,y]=rot(a),n=Math.hypot(x,y)||1
+  ac.strokeStyle=ac.fillStyle=['#f28192','#7ad1b4','#8cb2ff'][i];ac.lineWidth=1.6
+  ac.beginPath();ac.moveTo(0,0);ac.lineTo(x*22,y*22);ac.stroke()
+  ac.fillText('XYZ'[i],x*(22+9/n),y*(22+9/n))
+ })
+ ac.fillStyle='#cdcbde';ac.beginPath();ac.arc(0,0,2.5,0,7);ac.fill()
+}
+function handleDrag(el,move,click){
+ let drag
+ el.onpointerdown=e=>{
+  if(e.button!==0)return
+  el.setPointerCapture(e.pointerId)
+  drag={x:e.clientX,y:e.clientY,d:0,target:e.target}
+ }
+ el.onpointermove=e=>{
+  if(!drag)return
+  let dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.hypot(dx,dy)
+  if(drag.d>3)move(dx,dy)
+ }
+ el.onpointerup=e=>{if(drag&&drag.d<=3)click(e,drag.target);drag=null}
+ el.onpointercancel=()=>drag=null
+}
+handleDrag(canvas,(x,y)=>{
+ azimuth-=x*.009;elevation=Math.max(-1.56,Math.min(1.56,elevation+y*.008));draw()
+},e=>{
+ if(!result||previewData)return
+ const b=canvas.getBoundingClientRect()
+ const found=hits.findLast(h=>ctx.isPointInPath(h.path,(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height))
+ selectPiece(found?result.net.which[found.i]:-1)
+})
+
+</script>
+<script>
+let paperZoom=1,panX=0,panY=0
+const fmt=x=>+x.toFixed(3),onPaper=p=>p.map(fmt).join(' ')
+function artwork(index,pdf){
+ const {net,opts}=result,{width:W,height:H}=net,pt=72/25.4
+ const output=[]
+ function color(hex){return hex.match(/\w\w/g).map(v=>fmt(parseInt(v,16)/255)).join(' ')}
+ function path(ps,stroke,w=.25,dash='',fill=''){
+  if(pdf){
+   let commands=ps.map(([x,y],i)=>fmt(x*pt)+' '+fmt((H-y)*pt)+(i?' l':' m')).join(' ')
+   let style=stroke?color(stroke)+' RG '+fmt(w*pt)+' w ['+(dash?dash.split(' ').map(v=>fmt(+v*pt)).join(' '):'')+'] 0 d ':''
+   if(fill)style+=color(fill)+' rg '
+   output.push(style+commands+(fill?stroke?' b':' f':' S'))
+  }else{
+   output.push('<path '+(fill?'class="fill" ':'')+'d="M'+ps.map(onPaper).join('L')+(fill?'Z':'')+'" fill="'+(fill||'none')+'" stroke="'+(stroke||'none')+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||'none')+'"/>')
+  }
+ }
+ function label(s,x,y,h,angle=0,align='middle',hex='#484454'){
+  if(pdf){
+   const c=Math.cos(angle*Math.PI/180),u=Math.sin(angle*Math.PI/180),off=align==='middle'?String(s).length*h*.278:0
+   const a=(x-off*c-h*.35*u)*pt,b=(H-y+off*u-h*.35*c)*pt
+   output.push('BT /F1 '+fmt(h*pt)+' Tf '+color(hex)+' rg '+[c,-u,u,c,a,b].map(fmt).join(' ')+' Tm ('+s+') Tj ET')
+  }else output.push('<text transform="translate('+fmt(x)+' '+fmt(y)+') rotate('+fmt(angle)+')" text-anchor="'+align+'" y="'+fmt(.35*h)+'" font-size="'+h+'" fill="'+hex+'">'+s+'</text>')
+ }
+ let ink='#282838',mount='#7051ac',valley='#168087'
+ for(let g of net.pages[index].pieces){
+  if(!pdf)output.push('<g data-piece="'+g.id+'" class="'+(selected===g.id?'selected':'')+'">')
+  if(!pdf)for(let t of g.tris)path(t.p,'#e7e0fb',.28,'','#e7e0fb')
+  for(let t of g.tabs)path(t.p,ink,.3)
+  for(let l of g.cuts)path(l,ink,.3)
+  for(let {p,type} of g.folds){
+   let isValley=type==='valley'
+   path(p,isValley?valley:mount,.225,isValley?'2.5 1 .5 1':'2 1.2')
+  }
+  if(opts.numbers)for(let n of g.numbers)label(n.num,...n.pos,fmt(n.size),n.angle)
+  if(!pdf)output.push('</g>')
+ }
+ let y=H-7
+ label('Foldform   /   '+(index+1)+' of '+net.pages.length,9,y,3,0,'start')
+ if(pdf){
+  path([[52,y],[61,y]],ink,.3);label('Cut',63,y,2.7,0,'start')
+  path([[78,y],[88,y]],mount,.25,'2 1.2');label('Mountain',90,y,2.7,0,'start')
+  path([[112,y],[122,y]],valley,.25,'2.5 1 .5 1');label('Valley',124,y,2.7,0,'start')
+ }
+ path([[W-29,y-1],[W-29,y+1],[W-29,y],[W-9,y],[W-9,y-1],[W-9,y+1]],ink,.25)
+ label('20 mm',W-41,y,2.65,0,'start')
+ if(pdf)return '1 J 1 j\n'+output.join('\n')+'\n'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" stroke-linejoin="round" font-family="Arial,sans-serif">'+output.join('')+'</svg>'
+}
+function exportPDF(){
+ const {width,height,pages}=result.net
+ let objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(4+2*i)+' 0 R').join(' ')+'] >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+ pages.forEach((_,i)=>{
+  let stream=artwork(i,true)
+  objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+fmt(width*72/25.4)+' '+fmt(height*72/25.4)+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+(5+2*i)+' 0 R >>')
+  objects.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream')
+ })
+ let pdf='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n'
+ objects.forEach((o,i)=>{
+  xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+o+'\nendobj\n'
+ })
+ pdf+=xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF'
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download=$('filename').textContent.replace(/\.stl$/i,'')+'-papercraft.pdf'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function positionPaper(){
+ if(!result)return
+ const {width,height}=result.net,el=$('paperArea'),w=el.clientWidth,h=el.clientHeight
+ let s=Math.min((w-50)/width,(h-6)/height)
+ if(s<=0)return
+ let pw=width*s,ph=height*s
+ panX=Math.max(-(w+pw*paperZoom)/2+55,Math.min((w+pw*paperZoom)/2-55,panX))
+ panY=Math.max(-(h+ph*paperZoom)/2+55,Math.min((h+ph*paperZoom)/2-55,panY))
+ Object.assign($('sheet').style,{width:pw+'px',height:ph+'px',left:(w-pw*paperZoom)/2+panX+'px',top:(h-ph*paperZoom)/2+panY+'px',transform:'scale('+paperZoom+')'})
+}
+function showPage(){
+ if(!result)return
+ let n=result.net.pages.length
+ $('pages').textContent=(page+1)+' / '+n
+ $('prev').disabled=!page;$('next').disabled=page>=n-1
+ $('sheet').innerHTML=artwork(page,false)
+ positionPaper()
+}
+function selectPiece(id){
+ if(previewData)endPreview()
+ selected=selected===id?-1:id
+ if(selected>=0&&result.net.groupPages[selected]!==page){
+  page=result.net.groupPages[selected];setZoom(true,1)
+ }
+ showPage();draw()
+}
+handleDrag($('paperArea'),(dx,dy)=>{panX+=dx;panY+=dy;positionPaper()},(e,target)=>{
+ const g=target.closest('[data-piece]')
+ selectPiece(g?+g.dataset.piece:-1)
+})
+
+</script>
+<script>
+const icons={
+eye:'M2 12Q6 4 12 4T22 12Q18 20 12 20T2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+file:'M5 2.5h9l5 5V21H5z M14 3v5h5M9 12h6M9 16h4',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9.3 9a2.8 2.8 0 1 1 4.1 2.5Q12 12.2 12 14M12 17h.01',
+download:'M12 3v12M7 10l5 5 5-5M4 15v5h16v-5',
+upload:'M12 16V3M7 8l5-5 5 5M4 15v5h16v-5',
+mesh:'M3 18 9 3l11 5 1 11-12 2zM3 18l11-5 6-5M9 3l5 10 7 6M14 13l-5 8',
+page:'M5 2h10l4 4v16H5zM14 2v5h5M9 12h6M9 16h6',
+fold:'M3 17 8 4l13 5-5 12zM8 4l8 17M10 9l11 0M3 17l7-8',
+net:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
+down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+wire:'M12 2l9 6-3 11-10 3-6-9zM12 2l-4 20M21 8 2 13l16 6zM2 13l10-11 6 17',
+expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
+shrink:'M10 4v6H4M14 4v6h6M14 20v-6h6M10 20v-6H4',
+fit:'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M8 8h8v8H8z',
+check:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7.5 12l3 3 6-6',
+lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3',
+close:'M6 6l12 12M18 6 6 18',warn:'M12 3l10 18H2zM12 10v4M12 17h.01',
+layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5'
+}
+function icon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'}
+function fillIcons(){document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))}
+fillIcons()
+function modal(title,body){
+ $('modalTitle').textContent=title;$('body').replaceChildren()
+ if(typeof body==='string'){let p=document.createElement('p');p.textContent=body;$('body').append(p)}
+ else $('body').append(body)
+ $('modal').showModal()
+}
+$('close').onclick=()=>$('modal').close()
+$('guide').onclick=()=>{
+ modal('Papercraft guide',$('instructions').content.cloneNode(true))
+ fillIcons();$('restore').onclick=()=>{$('modal').close();sample()}
+}
+let work=new Worker(URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}))),loading=false,pending=null,dirty=false
+const num=x=>x.toLocaleString('en-NZ')
+function setBusy(on,txt){
+ loading=on;$('busy').hidden=!on;$('busy').textContent=txt||'Unfolding model…'
+ $('preview').disabled=on||!result
+ $('unfold').disabled=$('import').disabled=on;$('export').disabled=on||dirty||!result
+ document.querySelector('.controls').inert=on
+}
+function settings(){
+ let [width,height]=$('paper').value.split(',').map(Number)
+ return {width,height,tab:$('tabs').checked?+$('width').value:0,numbers:$('numbers').checked,dimension:+$('height').value}
+}
+function run(data={}){
+ if(loading)return
+ if(!data.buf&&!data.sample){
+  for(let id of data.preview?['target']:['height','width','target'])if(!$(id).disabled&&(!$(id).value||!$(id).reportValidity())){$(id).focus();return}
+ }
+ setBusy(true,data.preview?'Simplifying model…':data.buf?'Reading STL…':'Unfolding model…')
+ work.postMessage({...data,opts:data.sample||data.buf?{width:210,height:297,dimension:140,tab:5,numbers:true}:settings(),target:+$('target').value},data.buf?[data.buf]:[])
+}
+async function sample(){
+ if(loading)return
+ try{
+  const data={"v":[[-137.22,-39.17,187.03],[-163.23,0.33,186.65],[-133.55,-37.24,167.52],[-139.15,6.86,155.15],[-143.81,33.71,180.77],[-118.5,-21.17,240.34],[-116.35,25.03,242.31],[-98.86,56.96,222.29],[-94.36,-51.56,6.77],[-104.74,-42.34,24.01],[-106.92,-24.78,22.75],[-95.76,-12.4,10.2],[-102.42,44.72,27.61],[-101,44.94,5.86],[-102,15.82,10.79],[-90,28.89,41.12],[-73.65,55.61,38.76],[-81.2,-28.61,94.67],[-89.74,-39.45,39.98],[-76,-53.75,77.96],[-82.53,-16.24,38.27],[-79.51,46.06,90.13],[-78.03,14.71,91.54],[-86.42,43.25,143.32],[-61.39,43.04,133.44],[-83.41,-1.49,122.82],[-76.68,-12.29,81.47],[-66.2,-39.45,132],[-59.26,-8.84,42.55],[-59.8,7.44,44.35],[-61.05,-24.95,266.84],[-62.7,-39.41,259.42],[-50.85,-49.16,307.04],[-44.64,-36.4,320.03],[-37.43,58.67,346.31],[-54.7,46.71,255.51],[-62.89,27.63,267.62],[-37.96,-47.82,60.44],[-48.52,-53.7,98.68],[-62.1,-57.55,28.86],[-35.14,38.41,340.8],[-32.07,-58.04,360.72],[-33.21,-65.46,319.81],[-37.03,-32.61,36.27],[-37.16,32.23,36.09],[-51.84,51.76,34.77],[-36.25,47.32,58.2],[-53.24,-61.57,232.41],[-21.83,-37.62,249.34],[-43.3,-48.46,252.37],[-15.43,-50.64,380.13],[-19.35,68.91,39.2],[-16.28,-64.34,93.49],[-20.77,-66.8,39.21],[-12.1,67.1,392.69],[-0.78,82.87,68.53],[-15.39,65.61,95.74],[-2.51,-73.68,401.02],[-22.97,-21.5,258.53],[1.34,-35.72,220.68],[-8.27,-31.8,291.64],[-14.61,-53.46,281.32],[-20.31,29.2,252.87],[-26.52,43.27,248.16],[2.41,61.39,327.49],[-27.08,67.5,319.89],[3.74,27.48,224.44],[2.85,61.87,401.52],[-1.02,-3.19,242.57],[-2.55,36.53,310.15],[-17.41,58.84,199.3],[5.6,-62.05,337.99],[8.79,-53.58,378.38],[18.63,12.36,194.2],[-0.42,42.52,174.27],[12.07,65.33,387.75],[-9.99,34.12,340.01],[5.32,-74.9,387.65],[12.1,-30.35,184.77],[45.68,-44.87,161.56],[74.81,-50.27,116.15],[84.66,-22.3,141.59],[77.53,12.94,157.59],[55.05,-18.76,175.29],[75.6,-48.63,5.53],[102.01,-52.37,35.76],[63.32,-69.97,5.75],[68.96,-0.19,7.43],[78.46,21.27,20.4],[92.58,-15.83,38.34],[102,27.88,51.79],[99.92,9.87,117.15],[99.13,37.34,88.21],[94.25,-27.4,105.4],[88.26,-64.72,94.04],[97.46,-24.26,49.5],[103,59.63,47.88],[76.9,47.92,6.44],[69.53,82.78,85.18],[96.47,59.11,86.88],[89.38,-74.7,70.5],[106.64,-39.48,72.01],[118.71,27.6,105.17],[143.97,4.68,55.36],[148.27,-17.16,73.71],[123.26,-22.49,49.3],[132.02,31.84,67.74],[121.2,7.76,40.62],[129.4,-27.64,102.28],[143.13,16.18,98.37],[126.38,-6.24,116.06],[-104.62,-50.03,228.96],[-125.73,42.76,167.97],[-73.21,69.36,177.04],[-85.65,-67.98,203.7],[-68.45,-59.19,156.02],[-129.43,-18.66,152.24],[-88.72,-29.85,258.35],[-66,9.64,6],[-63.92,61.32,17.51],[-54.25,68.43,216.65],[-59.07,-55.9,7.46],[-63.28,-11.37,5.91],[-81.83,49.46,244.9],[-30.81,-66.59,198.12],[-48.31,53.76,96.79],[-37.37,-74.99,6.64],[-33.09,52.62,148.21],[-42.29,-74.9,26.71],[-38.91,-25.76,32.32],[-33.54,-28.88,6.41],[-35.82,28.4,6.75],[-38.71,25.9,32.71],[-28.6,-53.35,152.74],[-23.68,-27.08,318.72],[-42.31,-15.31,266.78],[-32.18,15.21,264.75],[-25.51,-17.55,19.2],[-22.6,17.47,17.32],[0.36,-86.42,12.71],[4.41,-83.36,74.58],[24.78,57.5,148.59],[-2.2,75.11,381.41],[-40.45,66.27,5.43],[-42.12,79.89,18.45],[6.97,83.81,8.03],[11.7,-83.17,32.5],[32.69,-69.24,113.4],[17.71,-57.23,149.11],[23.2,68.56,113.26],[30.89,85.03,27.39],[49.78,-90.21,59.27],[64.21,87.15,45.38],[47.7,-81.85,93.97],[69.1,-82.58,39.11],[56.06,43.39,154.06],[58.51,71.82,5.71],[61.19,58.33,118.09],[-95.84,9.22,261.69],[4.35,-5.18,5.82],[54.48,-23.77,5.43],[41.68,16.46,183.95]],"f":[[0,1,2],[1,3,2],[3,1,4],[1,5,6],[5,1,0],[6,4,1],[6,7,4],[8,9,10],[10,11,8],[12,13,14],[15,16,12],[17,18,19],[18,17,20],[21,15,22],[23,24,25],[21,16,15],[20,17,26],[25,22,26],[17,19,27],[17,27,26],[26,27,25],[22,28,26],[22,25,24],[24,21,22],[29,28,22],[30,31,32],[30,32,33],[34,35,36],[37,38,39],[34,36,40],[41,32,42],[32,41,33],[43,37,39],[44,45,46],[47,48,49],[50,33,41],[46,51,44],[52,37,53],[54,34,40],[51,46,55],[46,56,55],[50,41,57],[58,48,59],[60,61,48],[58,60,48],[62,63,64],[65,64,63],[66,63,62],[54,40,67],[59,68,58],[64,69,62],[63,66,70],[60,71,61],[60,72,71],[73,74,70],[70,66,73],[75,76,69],[64,75,69],[72,77,71],[73,59,78],[59,73,68],[66,68,73],[79,80,81],[82,83,81],[84,85,86],[87,88,89],[90,89,88],[82,91,92],[93,80,94],[85,89,95],[93,81,80],[91,81,93],[82,81,91],[96,90,97],[98,99,96],[100,85,101],[100,101,94],[94,101,93],[85,95,101],[102,92,91],[96,92,90],[92,96,99],[103,104,105],[106,103,107],[108,109,110],[109,108,104],[106,109,103],[104,103,109],[111,5,0],[112,4,113],[114,111,0],[3,112,23],[7,113,4],[114,0,2],[2,115,114],[2,27,115],[27,2,116],[20,11,10],[113,23,112],[18,9,8],[111,47,117],[14,118,29],[29,15,14],[15,29,22],[12,119,13],[111,114,47],[18,39,19],[20,28,11],[113,7,120],[39,8,121],[28,122,11],[26,28,20],[16,119,12],[7,123,120],[113,24,23],[124,114,115],[19,38,27],[119,16,45],[16,21,125],[120,123,35],[121,126,39],[38,19,39],[49,31,47],[127,21,24],[125,45,16],[128,39,126],[42,32,31],[129,130,122],[122,28,129],[118,131,132],[118,132,29],[127,125,21],[133,27,38],[31,49,42],[30,33,134],[45,125,46],[113,120,70],[115,133,124],[133,115,27],[134,135,30],[76,36,136],[36,76,40],[127,56,125],[24,113,127],[120,35,63],[35,34,65],[52,38,37],[38,52,133],[129,137,130],[131,138,132],[56,46,125],[70,127,113],[61,42,49],[49,48,61],[50,134,33],[57,41,42],[43,53,37],[47,124,59],[47,59,48],[134,58,135],[69,76,136],[70,120,63],[65,63,35],[126,139,128],[70,74,127],[140,52,53],[57,42,77],[58,134,60],[136,62,69],[56,127,141],[142,65,34],[34,54,142],[143,144,145],[146,128,139],[42,71,77],[71,42,61],[147,133,52],[72,134,50],[68,66,62],[40,76,67],[142,64,65],[53,146,140],[133,148,78],[78,124,133],[124,78,59],[56,141,149],[126,86,139],[133,147,148],[72,60,134],[67,142,54],[144,51,150],[145,144,150],[57,72,50],[74,141,127],[76,75,67],[75,64,142],[67,75,142],[55,150,51],[147,52,140],[151,140,146],[55,56,149],[150,55,152],[140,153,147],[140,151,153],[55,149,98],[146,154,151],[154,146,139],[141,74,155],[150,156,145],[98,152,55],[149,141,157],[148,147,79],[157,98,149],[86,154,139],[80,147,153],[157,141,155],[147,80,79],[94,80,153],[156,150,152],[83,79,81],[151,100,153],[157,155,92],[151,154,100],[100,94,153],[92,155,82],[154,86,85],[84,89,85],[156,152,96],[154,85,100],[152,98,96],[108,93,101],[105,101,95],[90,92,106],[102,106,92],[106,102,109],[104,101,105],[101,104,108],[2,3,116],[112,3,4],[158,6,5],[116,3,25],[5,117,158],[5,111,117],[23,25,3],[18,10,9],[116,25,27],[10,18,20],[15,12,14],[123,7,6],[8,11,122],[6,158,123],[13,118,14],[39,18,8],[35,123,158],[36,158,117],[117,47,31],[30,117,31],[117,30,36],[158,36,35],[118,13,143],[119,143,13],[114,124,47],[121,8,130],[8,122,130],[135,36,30],[36,135,136],[51,119,45],[144,143,119],[119,51,144],[130,126,121],[29,137,28],[143,131,118],[53,39,128],[39,53,43],[45,44,51],[129,28,137],[137,29,138],[58,136,135],[29,132,138],[126,130,159],[68,136,58],[137,138,159],[146,53,128],[159,86,126],[62,136,68],[137,159,130],[138,131,159],[156,159,131],[131,143,156],[145,156,143],[57,77,72],[148,79,78],[156,97,159],[97,160,159],[161,74,73],[86,159,84],[160,84,159],[78,79,83],[83,73,78],[73,83,161],[74,161,155],[97,87,160],[161,83,82],[87,97,88],[155,161,82],[84,160,89],[87,89,160],[157,99,98],[88,97,90],[99,157,92],[97,156,96],[95,89,107],[90,107,89],[93,108,110],[107,105,95],[110,91,93],[102,91,110],[107,90,106],[105,107,103],[109,102,110]]}
+  pending={name:'Bunny.stl',demo:true};run({sample:data})
+ }catch(e){fail('Sample could not be loaded. Import your own STL to start.')}
+}
+function fail(message){pending=null;setBusy(false);modal('Could not unfold model',message)}
+work.onerror=e=>fail(e.message||'The modelling engine stopped. Try reloading the studio.')
+work.onmessage=({data})=>{
+ if(data.error){fail(data.error);return}
+ if(data.preview){
+  selected=-1;previewData=data;showBase=false
+  if($('pattern').classList.contains('full'))$('pattern').querySelector('.expand').click()
+  setBusy(false);showPage();updateCompare()
+  if(matchMedia('(max-width:760px)').matches)$('model').scrollIntoView({block:'center'})
+  return
+ }
+ previewData=null;$('compare').hidden=true
+ $('preview').lastElementChild.textContent='Preview simplification'
+ result=data
+ const {mesh,count,available,target,opts,net}=result
+ if(pending){
+  $('filename').textContent=pending.name;$('sample').hidden=!pending.demo
+  $('range').max=$('target').max=Math.min(2000,available)
+  $('range').min=$('target').min=Math.min(available,4)
+  $('paper').value=opts.width+','+opts.height
+  $('heightLabel').textContent=bounds(mesh.v).size[2]?'Model height':'Longest dimension'
+  $('width').value=opts.tab;$('width').disabled=false;$('tabs').checked=true;$('numbers').checked=opts.numbers
+  azimuth=.62;elevation=.185;setZoom(false,1);pending=null
+ }
+ $('height').value=opts.dimension;$('range').value=$('target').value=target
+ $('original').textContent=num(count)+' original'
+ updateRange()
+ $('stats').innerHTML=[['mesh',mesh.f.length,'face'],['layers',net.groupPages.length,'piece'],['page',net.pages.length,'page']].map(([i,n,name])=>'<span><i>'+icon(i)+'</i>'+num(n)+' '+name+(n===1?'':'s')+'</span>').join('')
+ const issues=[]
+ if(net.bad)issues.push(net.bad+' non-manifold or inconsistent edges were left as cuts. Repair the source mesh before assembly.')
+ if(net.open)issues.push(net.open+' open edges form unpaired boundaries.')
+ if(net.missing)issues.push('Use a paper strip behind '+(net.missing===1?'one seam':'these '+net.missing+' seams')+' where a tab would overlap.'+(opts.numbers?' Match edge '+(net.missing===1?'number ':'numbers ')+net.missingIds.join(', ')+'.':''))
+ if(net.small&&opts.numbers)issues.push(net.small+' edge numbers may be hard to read. Zoom in, increase the model size or use fewer faces.')
+ if(Math.abs(mesh.f.length-target)>1)issues.push('The closest safe face count was '+num(mesh.f.length)+'.')
+ if(available<count)issues.push('This dense file was reduced to '+num(available)+' faces before fine simplification. Inspect small details.')
+ $('warnings').hidden=!issues.length
+ $('warnings').innerHTML='<i>'+icon('warn')+'</i>Print notes'
+ $('warnings').onclick=()=>{
+  let body=document.createElement('div')
+  for(let note of issues){let p=document.createElement('p');p.textContent=note;body.append(p)}
+  modal('Print notes',body)
+ }
+ dirty=false;page=0;selected=-1
+ $('state').classList.remove('changed');$('state').lastElementChild.textContent='Ready'
+ setZoom(true,1);showPage();draw();setBusy(false)
+}
+function updateRange(){
+ const r=$('range'),max=+r.max,min=+r.min
+ r.style.setProperty('--progress',((r.value-min)/(max-min||1))*100+'%')
+ $('reduced').textContent=Math.round(100*(1-r.value/result.count))+'% reduction'
+}
+function change(){
+ if(!result)return
+ if(this.id==='range')$('target').value=this.value
+ if(this.id==='target')$('range').value=this.value
+ $('width').disabled=!$('tabs').checked
+ updateRange()
+ dirty=+result.target!==+$('target').value||JSON.stringify(settings())!==JSON.stringify(result.opts)
+ $('export').disabled=dirty||!!previewData
+ $('state').classList.toggle('changed',dirty);$('state').lastElementChild.textContent=previewData?'Preview only':dirty?'Unfold to update':'Ready'
+}
+function updateCompare(){
+ $('compare').hidden=false
+ $('sourceView').textContent=(result.count===result.available?'Original':'Base')+' · '+num(previewData.base.f.length)
+ $('previewView').textContent='Preview · '+num(previewData.mesh.f.length)
+ $('sourceView').classList.toggle('active',showBase)
+ $('previewView').classList.toggle('active',!showBase)
+ $('sourceView').setAttribute('aria-pressed',showBase)
+ $('previewView').setAttribute('aria-pressed',!showBase)
+ $('preview').lastElementChild.textContent='Update preview'
+ change.call($('preview'));draw()
+}
+function endPreview(){
+ previewData=null;showBase=false;$('compare').hidden=true
+ $('preview').lastElementChild.textContent='Preview simplification'
+ change.call($('preview'));draw()
+}
+$('sourceView').onclick=()=>{showBase=true;updateCompare()}
+$('previewView').onclick=()=>{showBase=false;updateCompare()}
+$('exitPreview').onclick=endPreview
+$('preview').onclick=()=>run({preview:true})
+document.querySelectorAll('aside input,aside select').forEach(el=>el.oninput=change)
+document.querySelectorAll('[data-for]').forEach(el=>el.onclick=()=>{
+ let input=$(el.dataset.for);input.value=Math.max(+input.min,Math.min(+input.max,+input.value + +el.dataset.d)).toFixed(1).replace(/\.0$/,'');change.call(input)
+})
+$('unfold').onclick=()=>run()
+$('export').onclick=exportPDF
+$('import').onclick=()=>$('input').click()
+$('input').onchange=e=>{importFile(e.target.files[0]);e.target.value=''}
+async function importFile(file){
+ if(!file||loading)return
+ if(!/\.stl$/i.test(file.name))return fail('Select a binary or ASCII .stl file.')
+ if(file.size>30000000)return fail('Please choose an STL smaller than 30 MB.')
+ try{
+  let buf=await file.arrayBuffer()
+  pending={name:file.name,demo:false};run({buf})
+ }catch(e){fail('Unable to read this file. Please try another STL.')}
+}
+window.ondragover=e=>{e.preventDefault();$('drop').hidden=false}
+window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true}
+window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;importFile(e.dataTransfer.files[0])}
+$('wire').onclick=()=>{wire=!wire;$('wire').classList.toggle('active',wire);draw()}
+function setZoom(paper,z,event){
+ if(paper){
+  let old=paperZoom
+  paperZoom=Math.min(12,Math.max(.35,z))
+  let rect=$('paperArea').getBoundingClientRect(),x=event?event.clientX-rect.left-rect.width/2:0,y=event?event.clientY-rect.top-rect.height/2:0
+  panX=x-(x-panX)*paperZoom/old;panY=y-(y-panY)*paperZoom/old
+  if(z===1&&!event)panX=panY=0
+  positionPaper()
+ }else{zoom=Math.min(6,Math.max(.25,z));draw()}
+ document.querySelector((paper?'#pattern':'#model')+' .percent').textContent=Math.round((paper?paperZoom:zoom)*100)+'%'
+}
+for(let pane of document.querySelectorAll('.pane')){
+ let paper=pane.id==='pattern'
+ for(let b of pane.querySelectorAll('[data-zoom]'))b.onclick=()=>setZoom(paper,(paper?paperZoom:zoom)*b.dataset.zoom)
+ pane.querySelector('.percent').onclick=()=>setZoom(paper,1)
+ pane.querySelector('.fit').onclick=()=>{if(!paper){azimuth=.62;elevation=.185}setZoom(paper,1)}
+ let btn=pane.querySelector('.expand')
+ btn.onclick=()=>{
+  let full=pane.classList.toggle('full');btn.innerHTML='<i>'+icon(full?'shrink':'expand')+'</i>'
+  btn.title=full?'Restore split view':'Expand view';btn.setAttribute('aria-label',btn.title)
+ }
+ pane.addEventListener('wheel',e=>{e.preventDefault();setZoom(paper,(paper?paperZoom:zoom)*Math.exp(-Math.sign(e.deltaY)*.15),e)},{passive:false})
+ for(let b of pane.querySelectorAll('button[title]'))b.setAttribute('aria-label',b.title)
+}
+for(let id of ['prev','next'])$(id).onclick=()=>{
+ page+=id==='prev'?-1:1;selected=-1;setZoom(true,1);showPage();draw()
+}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open)document.querySelector('.full .expand')?.click()})
+new ResizeObserver(draw).observe(canvas)
+new ResizeObserver(positionPaper).observe($('paperArea'))
+sample()
+
+</script>
+</body></html>
