@@ -3,91 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DeepBlueNeil — Projects</title>
+    <title>viviers.kiwi</title>
+    <meta name="theme-color" content="#071a11">
+    <link rel="preload" as="image" href="./ponga.webp">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at top, #0f172a 0%, #030712 100%);
+            background-color: #071a11;
             color: #f8fafc;
         }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(var(--top-shade, rgba(2, 18, 11, 0.15)), rgba(2, 18, 11, .15) 45%, rgba(2, 16, 10, .28)),
+                        url("./ponga.webp") center / cover no-repeat;
+        }
+        @media (orientation: portrait) {
+            body::before { --top-shade: rgba(2, 18, 11, .56); background-position: 12% top; }
+        }
+        header { text-shadow: 0 2px 18px rgba(0, 12, 6, .85); }
+        header h1 {
+            font-size: clamp(2.6rem, 6vw, 4rem);
+            line-height: 1.08;
+            letter-spacing: -.055em;
+        }
+        header h1 span { color: #bef29f; }
         .card-hover {
+            background: linear-gradient(120deg, rgba(11, 35, 27, .91), rgba(5, 23, 18, .84));
+            border: 1px solid rgba(204, 248, 218, .18);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 12px 36px rgba(0, 12, 5, .28);
             transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.25s ease, box-shadow 0.25s ease;
         }
         .card-hover:hover {
             transform: translateY(-4px);
         }
+        .card-hover:focus-visible {
+            outline: 3px solid #bef29f;
+            outline-offset: 4px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .card-hover, .card-hover * { transition: none !important; }
+            .card-hover:hover { transform: none; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-6">
 
-    <main class="w-full max-w-5xl">
+    <main class="w-full max-w-[960px]">
         <header class="text-center mb-10">
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">DeepBlueNeil</h1>
-            <p class="text-sm text-slate-400 mt-2">Select an application to launch</p>
+            <h1 class="font-extrabold text-white">viviers<span>.kiwi</span></h1>
+            <p class="text-base text-emerald-50/90 mt-3">Select an application to launch</p>
         </header>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <!-- Morning Briefing Card -->
-            <a href="./briefing.html" class="card-hover group flex flex-col rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-blue-400/60 p-7 shadow-2xl hover:shadow-blue-500/10">
+            <a href="./briefing.html" class="card-hover group flex flex-col rounded-3xl hover:border-blue-400/60 p-6 sm:p-7 hover:shadow-blue-500/10">
                 <div class="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-blue-300 text-xl mb-5 group-hover:scale-105 transition-transform">
                     <i class="fa-solid fa-sun" aria-hidden="true"></i>
                 </div>
                 <h2 class="text-xl font-bold text-white mb-2 flex items-center justify-between">
                     Morning Briefing
-                    <i class="fa-solid fa-arrow-right text-sm text-slate-500 group-hover:text-blue-300 group-hover:translate-x-1 transition-all" aria-hidden="true"></i>
+                    <i class="fa-solid fa-arrow-right text-sm text-emerald-100/60 group-hover:text-blue-300 group-hover:translate-x-1 transition-all" aria-hidden="true"></i>
                 </h2>
-                <p class="text-sm text-slate-400 leading-relaxed flex-1">
+                <p class="text-sm text-emerald-50/80 leading-relaxed flex-1">
                     Portrait smart display dashboard with live weather, calendar agenda, Windy radar, countdowns, and daily quotes.
                 </p>
-                <div class="mt-5 text-xs font-mono text-blue-300/80">/briefing.html</div>
+                <div class="mt-5 text-xs font-mono text-blue-300/90">/briefing.html</div>
             </a>
 
             <!-- TerraCraft 3D Card -->
-            <a href="./terracraft.html" class="card-hover group flex flex-col rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/60 p-7 shadow-2xl hover:shadow-emerald-500/10">
+            <a href="./terracraft.html" class="card-hover group flex flex-col rounded-3xl hover:border-emerald-400/60 p-6 sm:p-7 hover:shadow-emerald-500/10">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400/20 to-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-xl mb-5 group-hover:scale-105 transition-transform">
                     <i class="fa-solid fa-earth-americas" aria-hidden="true"></i>
                 </div>
                 <h2 class="text-xl font-bold text-white mb-2 flex items-center justify-between">
                     TerraCraft 3D
-                    <i class="fa-solid fa-arrow-right text-sm text-slate-500 group-hover:text-emerald-300 group-hover:translate-x-1 transition-all" aria-hidden="true"></i>
+                    <i class="fa-solid fa-arrow-right text-sm text-emerald-100/60 group-hover:text-emerald-300 group-hover:translate-x-1 transition-all" aria-hidden="true"></i>
                 </h2>
-                <p class="text-sm text-slate-400 leading-relaxed flex-1">
+                <p class="text-sm text-emerald-50/80 leading-relaxed flex-1">
                     Interactive 3D world geography puzzle. Drag and snap spherical country pieces onto an orbiting globe.
                 </p>
-                <div class="mt-5 text-xs font-mono text-emerald-300/80">/terracraft.html</div>
+                <div class="mt-5 text-xs font-mono text-emerald-300/90">/terracraft.html</div>
             </a>
 
             <!-- Bullshit Card Game Card -->
-            <a href="./bullshit.html" class="card-hover group flex flex-col rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-amber-400/60 p-7 shadow-2xl hover:shadow-amber-500/10">
+            <a href="./bullshit.html" class="card-hover group flex flex-col rounded-3xl hover:border-amber-400/60 p-6 sm:p-7 hover:shadow-amber-500/10">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/20 to-rose-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 text-xl mb-5 group-hover:scale-105 transition-transform">
                     <i class="fa-solid fa-crown" aria-hidden="true"></i>
                 </div>
                 <h2 class="text-xl font-bold text-white mb-2 flex items-center justify-between">
                     Bullshit Card Game
-                    <i class="fa-solid fa-arrow-right text-sm text-slate-500 group-hover:text-amber-300 group-hover:translate-x-1 transition-all" aria-hidden="true"></i>
+                    <i class="fa-solid fa-arrow-right text-sm text-emerald-100/60 group-hover:text-amber-300 group-hover:translate-x-1 transition-all" aria-hidden="true"></i>
                 </h2>
-                <p class="text-sm text-slate-400 leading-relaxed flex-1">
+                <p class="text-sm text-emerald-50/80 leading-relaxed flex-1">
                     Classic bluffing card game for up to 10 players with AI bots, online rooms, 3D card reveals, and live table chat.
                 </p>
-                <div class="mt-5 text-xs font-mono text-amber-300/80">/bullshit.html</div>
+                <div class="mt-5 text-xs font-mono text-amber-300/90">/bullshit.html</div>
             </a>
 
             <!-- Foldform Card -->
-            <a href="./foldform.html" class="card-hover group flex flex-col rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-violet-400/60 p-7 shadow-2xl hover:shadow-violet-500/10">
+            <a href="./foldform.html" class="card-hover group flex flex-col rounded-3xl hover:border-violet-400/60 p-6 sm:p-7 hover:shadow-violet-500/10">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-400/20 to-fuchsia-500/20 border border-violet-400/30 flex items-center justify-center text-violet-300 text-xl mb-5 group-hover:scale-105 transition-transform">
                     <svg width="27" height="27" aria-hidden="true" viewBox="0 0 40 40" fill="none"><path fill="#beaaff" d="M1 8 18 14 38 3 27 28 20 23 13 36 10 19Z"/><path fill="#9068f6" d="m10 19 28-16-21 20-4 13Z"/><path fill="#7651cd" d="m13 36 4-13 5-2Z"/><path fill="#d8cafa" d="M17 23 38 3 27 28Z"/><path fill="#a282fb" d="M10 19 1 8 18 14Z"/></svg>
                 </div>
                 <h2 class="text-xl font-bold text-white mb-2 flex items-center justify-between">
                     Foldform
-                    <i class="fa-solid fa-arrow-right text-sm text-slate-500 group-hover:text-violet-300 group-hover:translate-x-1 transition-all" aria-hidden="true"></i>
+                    <i class="fa-solid fa-arrow-right text-sm text-emerald-100/60 group-hover:text-violet-300 group-hover:translate-x-1 transition-all" aria-hidden="true"></i>
                 </h2>
-                <p class="text-sm text-slate-400 leading-relaxed flex-1">
+                <p class="text-sm text-emerald-50/80 leading-relaxed flex-1">
                     Simplify STL models in 3D and unfold them into printable papercraft with numbered edges, fold lines and glue tabs.
                 </p>
-                <div class="mt-5 text-xs font-mono text-violet-300/80">/foldform.html</div>
+                <div class="mt-5 text-xs font-mono text-violet-300/90">/foldform.html</div>
             </a>
         </div>
     </main>
