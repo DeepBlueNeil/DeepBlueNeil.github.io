@@ -45,6 +45,10 @@ input[type=range]::-webkit-slider-thumb{appearance:none;height:15px;width:15px;b
 input[type=range]::-moz-range-thumb{height:15px;width:15px;border:0;border-radius:50%;background:var(--accent)}
 .sub{font-size:.79rem;color:var(--muted)}
 #reduced{color:#bda5fc}
+.method{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+#method{height:34px;width:60%;min-width:114px;padding:0 6px;color:#e4ddf9}
+#fineFaces{font-size:.78rem;line-height:1.4;margin:10px 0 0;color:#e7c797}
+@media(max-width:760px){#method{width:100%}.method{margin-bottom:10px}}
 .select{position:relative;margin:9px 0 20px}
 select{appearance:none;width:100%;padding:0 12px}
 .select i{position:absolute;top:10px;right:10px;pointer-events:none;color:#b8b9c8}
@@ -175,9 +179,11 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
 <div class="controls">
 <section>
  <h2><i data-icon="mesh"></i>Simplification</h2>
+ <div class="method"><label for="method">Method</label><select id="method"><option value="paper">Papercraft</option><option value="detail">Keep detail</option></select></div>
  <div class="row"><label for="target">Target faces</label><input type="number" id="target" min="4" max="320" value="240" step="1"></div>
  <input type="range" id="range" min="4" max="320" value="240" aria-label="Target face count">
  <div class="row sub"><span id="original">320 original</span><span id="reduced">25% reduction</span></div>
+ <p id="fineFaces" hidden aria-live="polite"></p>
  <button id="preview" disabled><i data-icon="eye"></i><span>Preview simplification</span></button>
 </section>
 <section>
@@ -241,11 +247,11 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
 </template>
 <template id="instructions">
 <p>Start with the bunny or drop a binary or ASCII STL anywhere in the window. A closed, watertight mesh works best. Your file stays in this browser.</p>
-<h3>1. Simplify and unfold</h3><p>Choose a target face count. Fewer triangles make larger, easier folds. The actual count can vary to preserve the surface. Use <strong>Preview simplification</strong> to compare the working mesh and the reduced model without changing your paper pattern. Adjust the target and choose <strong>Update preview</strong> to try again. Set the finished height in millimetres, then choose <strong>Unfold model</strong>. STL files are treated as Z-up. Large models start scaled down to 150 mm along their longest axis.</p>
+<h3>1. Simplify and unfold</h3><p><strong>Papercraft</strong> favours evenly sized triangles and softens small bumps on curved surfaces. <strong>Keep detail</strong> gives more weight to ridges and fine features. Both follow connected edges to protect openings. Fewer triangles make larger, easier folds. The actual count can vary to preserve the surface. Use <strong>Preview simplification</strong> to compare the working mesh and the reduced model without changing your paper pattern. Adjust the target and choose <strong>Update preview</strong> to try again. Set the finished height in millimetres, then choose <strong>Unfold model</strong>. STL files are treated as Z-up. Large models start scaled down to 150 mm along their longest axis.</p>
 <h3>2. Inspect the pieces</h3><p>Drag to rotate the model. Scroll to zoom either view and drag the paper to pan. Click a piece in either view to highlight it in both. Click empty space to clear. Use the corner buttons to expand a view.</p>
 <h3>3. Print and assemble</h3><p>Export the PDF and print at <strong>actual size (100%)</strong> on the selected paper. Check the 20 mm scale mark. Cut solid outlines, score dashed lines and fold with the printed side facing out. Mountain folds point towards you and valley folds away. Fold the tabs inward and glue equal numbers together. For missing tabs, use a strip of paper behind the seam.</p>
 <h3>4. Cut with a ScanNCut</h3><p>Choose <strong>Export SVG</strong> for a single SVG or choose <strong>All pages</strong> for a ZIP with the assembly PDF. Unzip before importing. The CUT files contain full-size outlines. Tick <strong>Perforate folds</strong> to add short cuts down the fold lines, including tab folds. Each end keeps a 5 mm bridge or more. Folds shorter than 11 mm and crowded areas stay uncut. The 50 mm test square uses the same spacing. Test on scrap before cutting the whole model. Optional DRAW files contain solid fold guides for a pen. If the import software centres files independently, align them before using a pen or use the PDF to score by hand.</p>
-<p>Import limit of 30 MB and 500,000 triangles. Large files are pre-simplified, and the target is capped at 2,000 faces. Check thin parts and fine details before printing.</p>
+<p>Import limit of 30 MB and 500,000 triangles. Large files use a reduced base mesh for comparison. The target is capped at 2,000 faces. A model with inner walls still includes them in the pattern. Check thin parts and fine details before printing.</p>
 <button id="restore"><i data-icon="cube"></i>Load sample bunny</button>
 </template>
 <script id="workerSource" type="text/plain">
@@ -264,21 +270,6 @@ function compact(v,f){
  let out=[],map=new Map()
  return {v:out,f:f.map(t=>t.map(i=>{if(!map.has(i)){map.set(i,out.length);out.push(v[i])}return map.get(i)}))}
 }
-function clean(v,f,res){
- const m=new Map(),remap=[],w=[],seen=new Set(),faces=[]
- for(let p of v){
-  let k=p.map(x=>Math.round(x/res)).join()
-  if(!m.has(k)){m.set(k,w.length);w.push(p)}
-  remap.push(m.get(k))
- }
- for(let t of f){
-  let a=t.map(i=>remap[i])
-  if(a[0]===a[1]||a[1]===a[2]||a[2]===a[0]||lengthOf(norm(w,a))<1e-10)continue
-  let id=a.slice().sort((x,y)=>x-y).join()
-  if(!seen.has(id)){seen.add(id);faces.push(a)}
- }
- return compact(w,faces)
-}
 function edgesOf(f){
  let edges=new Map()
  f.forEach((t,i)=>t.forEach((a,j)=>{
@@ -288,133 +279,375 @@ function edgesOf(f){
  }))
  return edges
 }
+// Pair corners by vertex index, even when the STL has inconsistent winding.
+// A linked list per lower endpoint avoids allocating a map of 750k edge objects.
 function orient(mesh){
- const {v,f}=mesh,edges=edgesOf(f),seen=new Int8Array(f.length)
+ const {v,f}=mesh,n=f.length*3
+ const head=new Int32Array(v.length).fill(-1),next=new Int32Array(n)
+ const opposite=new Int32Array(n).fill(-1),seen=new Int8Array(f.length)
+ const at=c=>f[Math.floor(c/3)][c%3],end=c=>f[Math.floor(c/3)][(c+1)%3]
+ for(let c=0;c<n;c++){
+  const a=at(c),b=end(c),lo=Math.min(a,b),hi=Math.max(a,b)
+  let k=head[lo]
+  while(k>=0&&Math.max(at(k),end(k))!==hi)k=next[k]
+  if(k<0){next[c]=head[lo];head[lo]=c}
+  else if(opposite[k]===-1){opposite[c]=k;opposite[k]=c}
+  else{
+   if(opposite[k]>=0)opposite[opposite[k]]=-2
+   opposite[k]=opposite[c]=-2
+  }
+ }
+ const queue=new Int32Array(f.length)
  for(let i=0;i<f.length;i++){
   if(seen[i])continue
-  seen[i]=1
-  let queue=[i],vol=0,closed=true
-  for(let k=0;k<queue.length;k++){
-   let n=queue[k],t=f[n]
-   vol+=seen[n]*dot(v[t[0]],norm(v,t))
-   for(let j=0;j<3;j++){
-    let e=edges.get(edgeKey(t[j],t[(j+1)%3]))
-    if(e.length!==2){closed=false;continue}
-    let other=e[0].i===n?e[1]:e[0]
-    if(!seen[other.i]){
-     seen[other.i]=seen[n]*(t[j]===other.a?-1:1);queue.push(other.i)
+  seen[i]=1;queue[0]=i
+  let size=1,vol=0,closed=true
+  for(let k=0;k<size;k++){
+   let id=queue[k],t=f[id]
+   vol+=seen[id]*dot(v[t[0]],norm(v,t))
+   for(let c=id*3;c<id*3+3;c++){
+    let o=opposite[c]
+    if(o<0){closed=false;continue}
+    let other=Math.floor(o/3)
+    if(!seen[other]){
+     seen[other]=seen[id]*(at(c)===at(o)?-1:1)
+     queue[size++]=other
     }
    }
   }
-  for(let n of queue)if(seen[n]*(closed&&vol<0?-1:1)<0)f[n].reverse()
+  for(let k=0;k<size;k++)if(seen[queue[k]]*(closed&&vol<0?-1:1)<0)f[queue[k]].reverse()
  }
  return mesh
 }
 function readSTL(buffer){
- const v=[],f=[],data=new DataView(buffer),N=buffer.byteLength>=84?data.getUint32(80,true):0
- function push(p){
-  if(!p.every(x=>Number.isFinite(x)&&Math.abs(x)<1e20))throw Error('Invalid STL coordinates.')
-  v.push(p)
-  if(v.length%3===0)f.push([v.length-3,v.length-2,v.length-1])
+ const data=new DataView(buffer),N=buffer.byteLength>=84?data.getUint32(80,true):0
+ const binary=N&&84+50*N<=buffer.byteLength
+ const limit=500000
+ if(binary&&N>limit)throw Error('Please reduce this STL to 500,000 triangles or fewer before importing.')
+ const raw=new Float64Array(binary?N*9:Math.min(limit*9,buffer.byteLength))
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
+ let length=0
+ function push(x){
+  if(!Number.isFinite(x)||Math.abs(x)>=1e20)throw Error('Invalid STL coordinates.')
+  if(length>=raw.length)throw Error('Please reduce the model to 500,000 triangles or fewer.')
+  const j=length%3
+  lo[j]=Math.min(lo[j],x);hi[j]=Math.max(hi[j],x);raw[length++]=x
  }
- if(N&&84+50*N<=buffer.byteLength){
-  if(N>500000)throw Error('Please reduce this STL to 500,000 triangles or fewer before importing.')
-  for(let i=0;i<N;i++)for(let j=0;j<3;j++){
-   let k=96+i*50+j*12;push([0,4,8].map(d=>data.getFloat32(k+d,true)))
-  }
+ if(binary){
+  for(let i=0;i<N;i++)for(let j=96+i*50;j<132+i*50;j+=4)push(data.getFloat32(j,true))
  }else{
   const s=new TextDecoder().decode(buffer)
   if(!/^\s*solid/i.test(s))throw Error('That file does not look like a valid STL.')
-  for(let m of s.matchAll(/\bvertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)/gi))push(m.slice(1).map(Number))
-  if(v.length>1500000)throw Error('Please reduce the model to 500,000 triangles or fewer.')
+  for(let m of s.matchAll(/\bvertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)/gi)){
+   push(Number(m[1]));push(Number(m[2]));push(Number(m[3]))
+  }
  }
- if(!f.length||v.length%3)throw Error('No complete triangles found in this STL.')
- const {center,size}=bounds(v),max=Math.max(...size)
+ if(!length||length%9)throw Error('No complete triangles found in this STL.')
+ const size=sub(hi,lo),center=mul(add(hi,lo),.5),max=Math.max(...size)
  if(!max)throw Error('This model has no measurable size.')
- for(let i=0;i<v.length;i++)v[i]=mul(sub(v[i],center),100/max)
- let mesh=clean(v,f,1e-5)
- if(!mesh.f.length)throw Error('The STL contains no usable faces.')
- mesh.count=mesh.f.length;mesh.original=size
- if(mesh.count>40000){
-  let r=.2,m=mesh
-  while(m.f.length>40000){m=clean(mesh.v,mesh.f,r);r*=1.45}
-  if(!m.f.length)throw Error('This mesh lost all detail during reduction. Try a smaller, closed STL.')
-  mesh={...mesh,...m}
+ // Weld coincident STL corners only. Never voxelise through a thin wall.
+ const v=[],f=[],ids=new Map(),seen=new Set()
+ function vertex(i){
+  const x=(raw[i]-center[0])*100/max,y=(raw[i+1]-center[1])*100/max,z=(raw[i+2]-center[2])*100/max
+  const key=Math.round(x*1e5)+','+Math.round(y*1e5)+','+Math.round(z*1e5)
+  let id=ids.get(key)
+  if(id===undefined){id=v.length;ids.set(key,id);v.push([x,y,z])}
+  return id
  }
- return orient(mesh)
+ for(let i=0;i<length;i+=9){
+  const a=vertex(i),b=vertex(i+3),c=vertex(i+6),t=[a,b,c]
+  if(a===b||a===c||b===c||lengthOf(norm(v,t))<1e-10)continue
+  const min=Math.min(a,b,c),max=Math.max(a,b,c),key=min+','+(a+b+c-min-max)+','+max
+  if(!seen.has(key)){seen.add(key);f.push(t)}
+ }
+ ids.clear();seen.clear()
+ if(!f.length)throw Error('The STL contains no usable faces.')
+ let mesh=orient({v,f})
+ if(f.length>24000)mesh=simplify(mesh,24000,'base')
+ if(mesh.f.length>30000)throw Error('Too many disconnected or damaged faces. Repair the STL before reducing it.')
+ return {...mesh,count:f.length,original:size}
 }
-// Quadric error edge collapses with boundary constraints and a link test.
-function simplify(mesh,target){
- let v=mesh.v.slice(),f=mesh.f.map(t=>t.slice()),count=f.length
- if(target>=count)return {v,f}
- const q=v.map(()=>new Float64Array(10)),adj=v.map(()=>new Set()),version=new Int32Array(v.length)
- function plane(ids,n,weight){
-  let [a,b,c]=n,d=-dot(n,v[ids[0]]),row=[a*a,a*b,a*c,a*d,b*b,b*c,b*d,c*c,c*d,d*d]
-  for(let id of ids)for(let i=0;i<10;i++)q[id][i]+=row[i]*weight
- }
- f.forEach((t,i)=>{for(let j of t)adj[j].add(i);plane(t,unit(norm(v,t)),1)})
- let heap=[]
- function insert(a,b){
-  let [A,B,C,D,E,F,G,H,I,J]=q[a].map((x,i)=>x+q[b][i])
-  const det=A*(E*H-F*F)-B*(B*H-C*F)+C*(B*F-C*E)
-  let mid=mul(add(v[a],v[b]),.5),points=[mid,v[a],v[b]],dist=dot(sub(v[a],v[b]),sub(v[a],v[b]))
-  if(Math.abs(det)>1e-10){
-   let p=mul([(E*H-F*F)*D+(C*F-B*H)*G+(B*F-C*E)*I,(C*F-B*H)*D+(A*H-C*C)*G+(B*C-A*F)*I,(B*F-C*E)*D+(B*C-A*F)*G+(A*E-B*B)*I],-1/det)
-   if(dot(sub(p,mid),sub(p,mid))<dist)points.push(p)
-  }
-  let cost=Infinity,pos
-  for(let p of points){
-   let [x,y,z]=p,err=A*x*x+E*y*y+H*z*z+2*(B*x*y+C*x*z+D*x+F*y*z+G*y+I*z)+J
-   if(err<cost){cost=err;pos=p}
-  }
-  cost+=dist*.0009
-  let item={cost,a,b,pos,va:version[a],vb:version[b]},k=heap.length
-  while(k>0){let j=(k-1)>>1;if(heap[j].cost<=cost)break;heap[k]=heap[j];k=j}
-  heap[k]=item
- }
- function pop(){
-  let top=heap[0],last=heap.pop(),i=0
-  if(heap.length){
-   while(2*i+1<heap.length){
-    let j=2*i+1;if(j+1<heap.length&&heap[j+1].cost<heap[j].cost)j++
-    if(heap[j].cost>=last.cost)break
-    heap[i]=heap[j];i=j
+// Guard the final reduction against intersections between nearby surfaces,
+// including opposite walls of a hollow print. A box tree avoids testing the
+// entire mesh every time an edge moves. Refit only the affected leaves.
+function surfaceGuard(v,f){
+ const leaves=[],centres=f.map(t=>t.map((_,k)=>v[t[0]][k]+v[t[1]][k]+v[t[2]][k]))
+ function fit(node){
+  const {l,r,id}=node
+  if(l){
+   node.x=Math.min(l.x,r.x);node.y=Math.min(l.y,r.y);node.z=Math.min(l.z,r.z)
+   node.X=Math.max(l.X,r.X);node.Y=Math.max(l.Y,r.Y);node.Z=Math.max(l.Z,r.Z)
+  }else{
+   const t=f[id]
+   if(!t||v[t[0]]===v[t[1]]||v[t[1]]===v[t[2]]||v[t[2]]===v[t[0]]){
+    node.x=node.y=node.z=Infinity;node.X=node.Y=node.Z=-Infinity
+    return
    }
-   heap[i]=last
+   const a=v[t[0]],b=v[t[1]],c=v[t[2]]
+   node.x=Math.min(a[0],b[0],c[0]);node.y=Math.min(a[1],b[1],c[1]);node.z=Math.min(a[2],b[2],c[2])
+   node.X=Math.max(a[0],b[0],c[0]);node.Y=Math.max(a[1],b[1],c[1]);node.Z=Math.max(a[2],b[2],c[2])
   }
-  return top
  }
- const edges=edgesOf(f)
- for(let e of edges.values())if(e.length===1){
-  let {a,b,i}=e[0];plane([a,b],unit(cross(sub(v[a],v[b]),norm(v,f[i]))),100)
- }
- for(let [{a,b}] of edges.values())insert(a,b)
- function neighbors(a){let set=new Set();for(let i of adj[a])for(let j of f[i])if(j!==a)set.add(j);return set}
- while(count>target&&heap.length){
-  const {a,b,va,vb,pos}=pop()
-  if(version[a]!==va||version[b]!==vb)continue
-  let shared=[...adj[a]].filter(i=>adj[b].has(i))
-  if(!shared.length||shared.length>2)continue
-  let sa=neighbors(a),sb=neighbors(b)
-  if([...sa].filter(x=>sb.has(x)).length!==shared.length)continue
-  if(shared.length===2&&((sa.size===3&&sb.size===3)||(sa.size>adj[a].size&&sb.size>adj[b].size)))continue
-  let touched=new Set([...adj[a],...adj[b]]),ok=true
-  for(let i of touched){
-   if(shared.includes(i))continue
-   let t=f[i],old=norm(v,t),n=norm(t.map(j=>j===a||j===b?pos:v[j]),[0,1,2])
-   if(dot(n,old)<=.12*lengthOf(n)*lengthOf(old)){ok=false;break}
+ function build(ids,parent,axis){
+  const node={parent,id:ids[0],l:null,r:null}
+  if(ids.length===1)leaves[ids[0]]=node
+  else{
+   ids.sort((a,b)=>centres[a][axis]-centres[b][axis])
+   const mid=ids.length>>1
+   node.l=build(ids.slice(0,mid),node,(axis+1)%3)
+   node.r=build(ids.slice(mid),node,(axis+1)%3)
   }
-  if(!ok)continue
-  version[a]++;version[b]++;v[a]=pos
-  for(let j=0;j<10;j++)q[a][j]+=q[b][j]
-  for(let i of shared){for(let j of f[i])adj[j].delete(i);f[i]=null;count--}
-  for(let i of adj[b]){f[i]=f[i].map(x=>x===b?a:x);adj[a].add(i)}
-  adj[b].clear()
-  for(let j of neighbors(a))insert(a,j)
+  fit(node)
+  return node
  }
- return compact(v,f.filter(Boolean))
+ const root=build(f.map((_,i)=>i),null,0)
+ function side(a,b,c,d){
+  const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2]
+  const u=c[0]-a[0],w=c[1]-a[1],h=c[2]-a[2]
+  return (y*h-z*w)*(d[0]-a[0])+(z*u-x*h)*(d[1]-a[1])+(x*w-y*u)*(d[2]-a[2])
+ }
+ function pierces(a,b,c,p,q){
+  if(a===p||b===p||c===p||a===q||b===q||c===q)return false
+  if(side(a,b,c,p)*side(a,b,c,q)>=-1e-18)return false
+  const x=side(p,q,a,b),y=side(p,q,b,c),z=side(p,q,c,a)
+  return (x>=0&&y>=0&&z>=0)||(x<=0&&y<=0&&z<=0)
+ }
+ function hits(a,b){
+  if(a===b||a.x>b.X||a.X<b.x||a.y>b.Y||a.Y<b.y||a.z>b.Z||a.Z<b.z)return false
+  if(b.l)return hits(a,b.l)||hits(a,b.r)
+  const t=f[a.id],u=f[b.id]
+  const A=v[t[0]],B=v[t[1]],C=v[t[2]],D=v[u[0]],E=v[u[1]],F=v[u[2]]
+  return pierces(A,B,C,D,E)||pierces(A,B,C,E,F)||pierces(A,B,C,F,D)||
+         pierces(D,E,F,A,B)||pierces(D,E,F,B,C)||pierces(D,E,F,C,A)
+ }
+ function refit(ids){
+  for(const i of ids)for(let node=leaves[i];node;node=node.parent)fit(node)
+ }
+ function safe(ids){
+  refit(ids)
+  return !ids.some(i=>leaves[i].x<=leaves[i].X&&hits(leaves[i],root))
+ }
+ return {safe,refit}
 }
 
+// Area-weighted plane quadrics with a midpoint regulariser. The latter favours
+// short edges on flat or noisy surfaces and stabilises nearly singular solves.
+function simplify(mesh,target,mode='paper'){
+ const v=mesh.v.slice(),f=mesh.f.map(t=>t.slice()),n=v.length
+ let count=f.length
+ if(target>=count)return compact(v,f)
+ const paper=mode==='paper',base=mode==='base'
+ const adj=v.map(()=>new Set()),q=new Float64Array(n*10)
+ const rim=new Uint8Array(n),locked=new Uint8Array(n)
+ const normals=[],weights=new Float64Array(count)
+ let totalArea=0
+ function plane(id,x,y,z,d,w){
+  let k=id*10
+  q[k++]+=w*x*x;q[k++]+=w*x*y;q[k++]+=w*x*z;q[k++]+=w*x*d
+  q[k++]+=w*y*y;q[k++]+=w*y*z;q[k++]+=w*y*d
+  q[k++]+=w*z*z;q[k++]+=w*z*d;q[k]+=w*d*d
+ }
+ for(let i=0;i<count;i++){
+  const t=f[i],normal=norm(v,t),area=lengthOf(normal),u=mul(normal,1/area)
+  normals.push(u);weights[i]=area;totalArea+=area
+  const d=-dot(u,v[t[0]])
+  for(const a of t){adj[a].add(i);plane(a,u[0],u[1],u[2],d,area)}
+ }
+ const average=totalArea/count
+ // Add planes perpendicular to open edges and strongly bent ridges. Collapses
+ // along a rim remain cheap, while motion across it becomes expensive.
+ for(let i=0;i<count;i++)for(let j=0;j<3;j++){
+  const a=f[i][j],b=f[i][(j+1)%3]
+  let other=-1
+  for(const k of adj[a].size<adj[b].size?adj[a]:adj[b]){
+   if(k===i||!f[k].includes(a)||!f[k].includes(b))continue
+   if(other!==-1){locked[a]=locked[b]=1;break}
+   other=k
+  }
+  if(other!==-1){
+   if(other<i)continue
+   if(f[other][(f[other].indexOf(a)+1)%3]===b)locked[a]=locked[b]=1
+   if(dot(normals[i],normals[other])>.65)continue
+  }else{rim[a]++;rim[b]++}
+  const along=sub(v[b],v[a]),h=unit(cross(along,normals[i]))
+  const w=Math.max(average*.1,weights[i])*(other<0?60:paper?1.5:6)
+  const d=-dot(h,v[a])
+  for(const id of [a,b])plane(id,h[0],h[1],h[2],d,w)
+ }
+ normals.length=0
+ for(let a=0;a<n;a++)if(rim[a]&&rim[a]!==2)locked[a]=1
+ const solved=[0,0,0]
+ function solve(a,b){
+  let i=a*10,j=b*10
+  const A=q[i++]+q[j++],B=q[i++]+q[j++],C=q[i++]+q[j++],D=q[i++]+q[j++],
+   E=q[i++]+q[j++],F=q[i++]+q[j++],G=q[i++]+q[j++],H=q[i++]+q[j++],I=q[i++]+q[j++],J=q[i]+q[j]
+  const u=v[a],w=v[b],x=(u[0]+w[0])/2,y=(u[1]+w[1])/2,z=(u[2]+w[2])/2
+  const dist=(x-u[0])**2+(y-u[1])**2+(z-u[2])**2
+  const reg=(A+E+H)*(paper ? .016 : .001)+average*(paper ? .08 : base ? .004 : .002)
+  const l=A+reg,m=E+reg,r=H+reg
+  const p=m*r-F*F,s=C*F-B*r,t=B*F-C*m,h=B*C-l*F
+  const det=l*p+B*s+C*t
+  const dx=reg*x-D,dy=reg*y-G,dz=reg*z-I
+  let X=(p*dx+s*dy+t*dz)/det,Y=(s*dx+(l*r-C*C)*dy+h*dz)/det,Z=(t*dx+h*dy+(l*m-B*B)*dz)/det
+  // An interior point may join the boundary but never move it inward.
+  if(Boolean(rim[a])!==Boolean(rim[b])){
+   const pin=rim[a]?u:w
+   X=pin[0];Y=pin[1];Z=pin[2]
+  }else if(!((X-x)**2+(Y-y)**2+(Z-z)**2<=1.44*dist)){X=x;Y=y;Z=z}
+  solved[0]=X;solved[1]=Y;solved[2]=Z
+  const err=A*X*X+E*Y*Y+H*Z*Z+2*(B*X*Y+C*X*Z+D*X+F*Y*Z+G*Y+I*Z)+J
+  return Math.max(0,err)+reg*(dist+(X-x)**2+(Y-y)**2+(Z-z)**2)
+ }
+ // Check each surviving triangle against its current normal and shape.
+ // Quality = 4 sqrt(3) area / sum(squared side lengths), 1 for equilateral.
+ function valid(a,b,pos,floor){
+  for(const i of adj[a]){
+   const t=f[i],k=t.indexOf(a),s=t[(k+1)%3],r=t[(k+2)%3]
+   if(s===b||r===b)continue
+   const P=v[s],Q=v[r],U=v[a]
+   const x=Q[0]-P[0],y=Q[1]-P[1],z=Q[2]-P[2]
+   const i0=U[0]-P[0],i1=U[1]-P[1],i2=U[2]-P[2]
+   const j0=pos[0]-P[0],j1=pos[1]-P[1],j2=pos[2]-P[2]
+   const X=y*i2-z*i1,Y=z*i0-x*i2,Z=x*i1-y*i0
+   const u=y*j2-z*j1,w=z*j0-x*j2,h=x*j1-y*j0
+   const old=X*X+Y*Y+Z*Z,area=u*u+w*w+h*h
+   if(area<1e-20||X*u+Y*w+Z*h<.5*Math.sqrt(old*area))return false
+   const len=x*x+y*y+z*z
+   const after=len+j0*j0+j1*j1+j2*j2-x*j0-y*j1-z*j2
+   if(3*area<floor*floor*after*after){
+    const before=len+i0*i0+i1*i1+i2*i2-x*i0-y*i1-z*i2
+    if(area*before*before<.98*old*after*after)return false
+   }
+  }
+  return true
+ }
+ const guard=base?null:surfaceGuard(v,f)
+ const mark=new Int32Array(n),used=new Uint8Array(n)
+ let stamp=0
+ function collapse(a,b,floor){
+  // Link condition: only the opposite vertices may be shared neighbours.
+  stamp+=2
+  let shared=0,common=0
+  for(const i of adj[a]){
+   if(f[i].includes(b))shared++
+   for(const x of f[i])mark[x]=stamp
+  }
+  if(shared<1||shared>2||shared===adj[a].size&&shared===adj[b].size)return false
+  if(shared===2&&(rim[a]&&rim[b]||adj[a].size===3&&adj[b].size===3&&!rim[a]&&!rim[b]))return false
+  for(const i of adj[b])for(const x of f[i])if(x!==a&&x!==b&&mark[x]===stamp){mark[x]++;common++}
+  if(common!==shared)return false
+  solve(a,b)
+  let pos=solved
+  if(!valid(a,b,pos,floor)||!valid(b,a,pos,floor)){
+   if(Boolean(rim[a])!==Boolean(rim[b]))return false
+   if(valid(b,a,v[a],floor))pos=v[a]
+   else if(valid(a,b,v[b],floor))pos=v[b]
+   else return false
+  }
+  const oldA=v[a],oldB=v[b]
+  v[a]=pos.slice()
+  if(guard){
+   const affected=[...adj[a],...adj[b]]
+   v[b]=v[a]
+   if(!guard.safe(affected)){
+    v[a]=oldA;v[b]=oldB;guard.refit(affected)
+    return false
+   }
+  }
+  used[a]=used[b]=1;rim[a]|=rim[b]
+  for(let j=0;j<10;j++)q[a*10+j]+=q[b*10+j]
+  for(const i of adj[b]){
+   const t=f[i]
+   if(t.includes(a)){
+    for(const x of t)adj[x].delete(i)
+    f[i]=null;count--
+   }else{t[t.indexOf(b)]=a;adj[a].add(i)}
+  }
+  adj[b].clear()
+  return true
+ }
+ // Batch disjoint endpoint pairs. Recheck live neighbourhoods on every collapse.
+ // Sorting packed positive float costs avoids a heap of stale edge objects.
+ const bits=new Float32Array(1),key=new Uint32Array(bits.buffer)
+ // Three corners per face at the 500,000-face import limit fit in 21 bits.
+ const stride=2**21,order=new Float64Array(3*f.length)
+ let rounds=0,active=f.map((_,i)=>i),floor=paper ? .40 : base ? .18 : .20
+ while(count>target&&rounds++<96){
+  let size=0
+  used.fill(0)
+  for(const i of active)for(let j=0;j<3;j++){
+   const a=f[i][j],b=f[i][(j+1)%3]
+   if((a>b&&!(rim[a]&&rim[b]))||locked[a]||locked[b])continue
+   bits[0]=solve(a,b)
+   order[size++]=key[0]*stride+3*i+j
+  }
+  order.subarray(0,size).sort()
+  const before=count
+  for(let k=0;k<size&&count>target&&count>before*.72;k++){
+   const c=order[k]%stride,t=f[Math.floor(c/3)]
+   if(!t)continue
+   const a=t[c%3],b=t[(c+1)%3]
+   if(!used[a]&&!used[b])collapse(a,b,floor)
+  }
+  if(before===count){
+   if(floor<.04)break
+   floor*=.45
+  }
+  active=active.filter(i=>f[i])
+ }
+ const out=compact(v,f.filter(Boolean))
+ if(!base&&out.f.length<=4500&&out.f.length<mesh.f.length)refine(out,paper)
+ return out
+}
+// Swap a poor diagonal only on a near-flat patch, never over an opening or
+// crease. Relax free vertices along the surface, pinning rims and corners.
+function refine({v,f},paper){
+ const guard=surfaceGuard(v,f)
+ const quality=t=>{
+  const a=sub(v[t[1]],v[t[0]]),b=sub(v[t[2]],v[t[0]])
+  return Math.sqrt(3)*lengthOf(cross(a,b))/(dot(a,a)+dot(b,b)-dot(a,b))
+ }
+ const normal=t=>unit(norm(v,t))
+ for(let pass=0;pass<(paper?3:1);pass++){
+  const edges=edgesOf(f),changed=new Set()
+  for(const pair of edges.values()){
+   if(pair.length!==2)continue
+   const [l,r]=pair,i=l.i,j=r.i
+   if(changed.has(i)||changed.has(j)||l.a!==r.b)continue
+   const a=f[i],b=f[j],c=a[(l.j+2)%3],d=b[(r.j+2)%3]
+   if(c===d||edges.has(edgeKey(c,d)))continue
+   const na=normal(a),nb=normal(b)
+   if(dot(na,nb)<(paper ? .945 : .99))continue
+   const u=[c,d,l.b],w=[d,c,l.a]
+   if(Math.min(quality(u),quality(w))<Math.min(quality(a),quality(b))+.035)continue
+   const nu=normal(u),nw=normal(w)
+   if(dot(nu,nw)<dot(na,nb)-.012||Math.min(dot(nu,na),dot(nu,nb),dot(nw,na),dot(nw,nb))<.935)continue
+   f[i]=u;f[j]=w
+   if(!guard.safe([i,j])){f[i]=a;f[j]=b;guard.refit([i,j]);continue}
+   changed.add(i);changed.add(j);edges.set(edgeKey(c,d),[])
+  }
+  if(!paper)break
+  const fixed=new Set(),adj=v.map(()=>[])
+  for(const e of edgesOf(f).values()){
+   if(e.length!==2||e[0].a!==e[1].b||dot(normal(f[e[0].i]),normal(f[e[1].i]))<.82){
+    fixed.add(e[0].a);fixed.add(e[0].b)
+   }
+  }
+  f.forEach((t,id)=>t.forEach(i=>adj[i].push(id)))
+  for(let i=0;i<v.length;i++){
+   if(fixed.has(i))continue
+   const tris=adj[i].map(k=>f[k]),p=v[i],ns=tris.map(normal)
+   const axis=unit(ns.reduce(add)),neighbours=tris.map(t=>v[t[(t.indexOf(i)+1)%3]])
+   if(ns.some(n=>dot(n,axis)<.8))continue
+   const shift=sub(mul(neighbours.reduce(add),1/tris.length),p)
+   const delta=sub(shift,mul(axis,dot(shift,axis)*.9))
+   const step=Math.min(.38,.16*Math.min(...neighbours.map(x=>lengthOf(sub(x,p))))/(lengthOf(delta)||1))
+   const before=Math.min(...tris.map(quality))
+   v[i]=add(p,mul(delta,step))
+   if(tris.some((t,k)=>dot(normal(t),ns[k])<.985||quality(t)<before*.98)||!guard.safe(adj[i])){v[i]=p;guard.refit(adj[i])}
+  }
+ }
+}
 const perp=([x,y])=>[-y,x]
 function box(ps){
  let x=Infinity,y=Infinity,r=-Infinity,b=-Infinity
@@ -450,11 +683,11 @@ function rotations(points,W,H){
 function unfold(mesh,opts){
  // Different spanning forests free up different seams for gluing.
  let best,score=Infinity
- for(let angleWeight of [.5,.4,.025]){
+ for(let angleWeight of [.92,.55,.35]){
   const n=buildNet(mesh,opts,angleWeight)
   const cost=n.missing*10+n.pages.length*2+n.small*.25+n.groupPages.length*.2
   if(cost<score){score=cost;best=n}
-  if(!best.missing||mesh.f.length>900)break
+  if(!best.missing&&best.groupPages.length<=Math.max(4,mesh.f.length/22))break
  }
  return best
 }
@@ -479,12 +712,18 @@ function buildNet(mesh,opts,angleWeight){
   return tri
  })
  const line=e=>[faces[e.i].p[e.j],faces[e.i].p[(e.j+1)%3]]
+ // Avoid trapping a slit between faces with no room for a glue tab.
+ const neighbours=f.map(()=>[])
+ for(const {a,b} of links){neighbours[a.i].push(b.i);neighbours[b.i].push(a.i)}
  links.sort((a,b)=>b.score-a.score)
  for(let {id,a,b} of links){
   let A=which[a.i],B=which[b.i]
   if(A===B)continue
   if(parts[A].length+parts[B].length>40&&links.length>90&&dot(normals[a.i],normals[b.i])<.999999)continue
   if(parts[A].length<parts[B].length){[A,B]=[B,A];[a,b]=[b,a]}
+  if(tab && parts[B].some(t=>
+    neighbours[t.i].some(k=>which[k]===A && (t.i!==b.i||k!==a.i) &&
+      dot(normals[k],normals[t.i])<.999999)))continue
   let transform=mapLine(...line(b),...line(a).reverse())
   let moved=parts[B].map(t=>polygon(t.p.map(transform),t.i))
   if(moved.some(t=>parts[A].some(s=>overlap(s,t))))continue
@@ -614,10 +853,10 @@ function buildNet(mesh,opts,angleWeight){
  return {pages,which,groupPages:groups.map(g=>g.page),pairs,missing,missingIds,small,open,bad,size:mul(size,scale),width,height}
 }
 
-let original,last,lastTarget
+let original,last,lastTarget,lastMode
 onmessage=({data})=>{
  try{
-  let {buf,sample,opts,target}=data
+  let {buf,sample,opts,target}=data,mode=opts.mode||'paper'
   let src=buf?readSTL(buf):sample?orient(sample):original
   if(buf||sample){
    let count=src.count||src.f.length
@@ -627,15 +866,15 @@ onmessage=({data})=>{
     opts.dimension=Math.max(1,Math.round((size[2]||Math.max(...size))*Math.min(1,150/Math.max(...size))*10)/10)
    }
   }
-  let mesh=src===original&&lastTarget===target?last:simplify(src,target)
+  let mesh=src===original&&lastTarget===target&&lastMode===mode?last:simplify(src,target,mode)
   if(mesh.f.length>4500)throw Error('Too many disconnected or complex faces. Try a cleaner, closed STL.')
   if(data.preview){
-   last=mesh;lastTarget=target
-   postMessage({preview:true,mesh,target,base:{v:src.v,f:src.f}})
+   last=mesh;lastTarget=target;lastMode=mode
+   postMessage({preview:true,mesh,target,mode,base:{v:src.v,f:src.f}})
    return
   }
   let net=unfold(mesh,opts)
-  original=src;last=mesh;lastTarget=target
+  original=src;last=mesh;lastTarget=target;lastMode=mode
   postMessage({mesh,net,opts,target,count:src.count||src.f.length,available:src.f.length})
  }catch(e){postMessage({error:e.message})}
 }
@@ -653,161 +892,6 @@ function bounds(v){
  for(let p of v) for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])}
  return {lo,hi,size:sub(hi,lo),center:mul(add(lo,hi),.5)}
 }
-function compact(v,f){
- let out=[],map=new Map()
- return {v:out,f:f.map(t=>t.map(i=>{if(!map.has(i)){map.set(i,out.length);out.push(v[i])}return map.get(i)}))}
-}
-function clean(v,f,res){
- const m=new Map(),remap=[],w=[],seen=new Set(),faces=[]
- for(let p of v){
-  let k=p.map(x=>Math.round(x/res)).join()
-  if(!m.has(k)){m.set(k,w.length);w.push(p)}
-  remap.push(m.get(k))
- }
- for(let t of f){
-  let a=t.map(i=>remap[i])
-  if(a[0]===a[1]||a[1]===a[2]||a[2]===a[0]||lengthOf(norm(w,a))<1e-10)continue
-  let id=a.slice().sort((x,y)=>x-y).join()
-  if(!seen.has(id)){seen.add(id);faces.push(a)}
- }
- return compact(w,faces)
-}
-function edgesOf(f){
- let edges=new Map()
- f.forEach((t,i)=>t.forEach((a,j)=>{
-  let b=t[(j+1)%3],key=edgeKey(a,b)
-  if(!edges.has(key))edges.set(key,[])
-  edges.get(key).push({i,a,b,j})
- }))
- return edges
-}
-function orient(mesh){
- const {v,f}=mesh,edges=edgesOf(f),seen=new Int8Array(f.length)
- for(let i=0;i<f.length;i++){
-  if(seen[i])continue
-  seen[i]=1
-  let queue=[i],vol=0,closed=true
-  for(let k=0;k<queue.length;k++){
-   let n=queue[k],t=f[n]
-   vol+=seen[n]*dot(v[t[0]],norm(v,t))
-   for(let j=0;j<3;j++){
-    let e=edges.get(edgeKey(t[j],t[(j+1)%3]))
-    if(e.length!==2){closed=false;continue}
-    let other=e[0].i===n?e[1]:e[0]
-    if(!seen[other.i]){
-     seen[other.i]=seen[n]*(t[j]===other.a?-1:1);queue.push(other.i)
-    }
-   }
-  }
-  for(let n of queue)if(seen[n]*(closed&&vol<0?-1:1)<0)f[n].reverse()
- }
- return mesh
-}
-function readSTL(buffer){
- const v=[],f=[],data=new DataView(buffer),N=buffer.byteLength>=84?data.getUint32(80,true):0
- function push(p){
-  if(!p.every(x=>Number.isFinite(x)&&Math.abs(x)<1e20))throw Error('Invalid STL coordinates.')
-  v.push(p)
-  if(v.length%3===0)f.push([v.length-3,v.length-2,v.length-1])
- }
- if(N&&84+50*N<=buffer.byteLength){
-  if(N>500000)throw Error('Please reduce this STL to 500,000 triangles or fewer before importing.')
-  for(let i=0;i<N;i++)for(let j=0;j<3;j++){
-   let k=96+i*50+j*12;push([0,4,8].map(d=>data.getFloat32(k+d,true)))
-  }
- }else{
-  const s=new TextDecoder().decode(buffer)
-  if(!/^\s*solid/i.test(s))throw Error('That file does not look like a valid STL.')
-  for(let m of s.matchAll(/\bvertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)/gi))push(m.slice(1).map(Number))
-  if(v.length>1500000)throw Error('Please reduce the model to 500,000 triangles or fewer.')
- }
- if(!f.length||v.length%3)throw Error('No complete triangles found in this STL.')
- const {center,size}=bounds(v),max=Math.max(...size)
- if(!max)throw Error('This model has no measurable size.')
- for(let i=0;i<v.length;i++)v[i]=mul(sub(v[i],center),100/max)
- let mesh=clean(v,f,1e-5)
- if(!mesh.f.length)throw Error('The STL contains no usable faces.')
- mesh.count=mesh.f.length;mesh.original=size
- if(mesh.count>40000){
-  let r=.2,m=mesh
-  while(m.f.length>40000){m=clean(mesh.v,mesh.f,r);r*=1.45}
-  if(!m.f.length)throw Error('This mesh lost all detail during reduction. Try a smaller, closed STL.')
-  mesh={...mesh,...m}
- }
- return orient(mesh)
-}
-// Quadric error edge collapses with boundary constraints and a link test.
-function simplify(mesh,target){
- let v=mesh.v.slice(),f=mesh.f.map(t=>t.slice()),count=f.length
- if(target>=count)return {v,f}
- const q=v.map(()=>new Float64Array(10)),adj=v.map(()=>new Set()),version=new Int32Array(v.length)
- function plane(ids,n,weight){
-  let [a,b,c]=n,d=-dot(n,v[ids[0]]),row=[a*a,a*b,a*c,a*d,b*b,b*c,b*d,c*c,c*d,d*d]
-  for(let id of ids)for(let i=0;i<10;i++)q[id][i]+=row[i]*weight
- }
- f.forEach((t,i)=>{for(let j of t)adj[j].add(i);plane(t,unit(norm(v,t)),1)})
- let heap=[]
- function insert(a,b){
-  let [A,B,C,D,E,F,G,H,I,J]=q[a].map((x,i)=>x+q[b][i])
-  const det=A*(E*H-F*F)-B*(B*H-C*F)+C*(B*F-C*E)
-  let mid=mul(add(v[a],v[b]),.5),points=[mid,v[a],v[b]],dist=dot(sub(v[a],v[b]),sub(v[a],v[b]))
-  if(Math.abs(det)>1e-10){
-   let p=mul([(E*H-F*F)*D+(C*F-B*H)*G+(B*F-C*E)*I,(C*F-B*H)*D+(A*H-C*C)*G+(B*C-A*F)*I,(B*F-C*E)*D+(B*C-A*F)*G+(A*E-B*B)*I],-1/det)
-   if(dot(sub(p,mid),sub(p,mid))<dist)points.push(p)
-  }
-  let cost=Infinity,pos
-  for(let p of points){
-   let [x,y,z]=p,err=A*x*x+E*y*y+H*z*z+2*(B*x*y+C*x*z+D*x+F*y*z+G*y+I*z)+J
-   if(err<cost){cost=err;pos=p}
-  }
-  cost+=dist*.0009
-  let item={cost,a,b,pos,va:version[a],vb:version[b]},k=heap.length
-  while(k>0){let j=(k-1)>>1;if(heap[j].cost<=cost)break;heap[k]=heap[j];k=j}
-  heap[k]=item
- }
- function pop(){
-  let top=heap[0],last=heap.pop(),i=0
-  if(heap.length){
-   while(2*i+1<heap.length){
-    let j=2*i+1;if(j+1<heap.length&&heap[j+1].cost<heap[j].cost)j++
-    if(heap[j].cost>=last.cost)break
-    heap[i]=heap[j];i=j
-   }
-   heap[i]=last
-  }
-  return top
- }
- const edges=edgesOf(f)
- for(let e of edges.values())if(e.length===1){
-  let {a,b,i}=e[0];plane([a,b],unit(cross(sub(v[a],v[b]),norm(v,f[i]))),100)
- }
- for(let [{a,b}] of edges.values())insert(a,b)
- function neighbors(a){let set=new Set();for(let i of adj[a])for(let j of f[i])if(j!==a)set.add(j);return set}
- while(count>target&&heap.length){
-  const {a,b,va,vb,pos}=pop()
-  if(version[a]!==va||version[b]!==vb)continue
-  let shared=[...adj[a]].filter(i=>adj[b].has(i))
-  if(!shared.length||shared.length>2)continue
-  let sa=neighbors(a),sb=neighbors(b)
-  if([...sa].filter(x=>sb.has(x)).length!==shared.length)continue
-  if(shared.length===2&&((sa.size===3&&sb.size===3)||(sa.size>adj[a].size&&sb.size>adj[b].size)))continue
-  let touched=new Set([...adj[a],...adj[b]]),ok=true
-  for(let i of touched){
-   if(shared.includes(i))continue
-   let t=f[i],old=norm(v,t),n=norm(t.map(j=>j===a||j===b?pos:v[j]),[0,1,2])
-   if(dot(n,old)<=.12*lengthOf(n)*lengthOf(old)){ok=false;break}
-  }
-  if(!ok)continue
-  version[a]++;version[b]++;v[a]=pos
-  for(let j=0;j<10;j++)q[a][j]+=q[b][j]
-  for(let i of shared){for(let j of f[i])adj[j].delete(i);f[i]=null;count--}
-  for(let i of adj[b]){f[i]=f[i].map(x=>x===b?a:x);adj[a].add(i)}
-  adj[b].clear()
-  for(let j of neighbors(a))insert(a,j)
- }
- return compact(v,f.filter(Boolean))
-}
-
 </script>
 <script>
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d')
@@ -1248,7 +1332,7 @@ function setBusy(on,txt){
 }
 function settings(){
  let [width,height]=$('paper').value.split(',').map(Number)
- return {width,height,tab:$('tabs').checked?+$('width').value:0,numbers:$('numbers').checked,dimension:+$('height').value}
+ return {width,height,mode:$('method').value,tab:$('tabs').checked?+$('width').value:0,numbers:$('numbers').checked,dimension:+$('height').value}
 }
 function run(data={}){
  if(loading)return
@@ -1256,7 +1340,7 @@ function run(data={}){
   for(let id of data.preview?['target']:['height','width','target'])if(!$(id).disabled&&(!$(id).value||!$(id).reportValidity())){$(id).focus();return}
  }
  setBusy(true,data.preview?'Simplifying model…':data.buf?'Reading STL…':'Unfolding model…')
- work.postMessage({...data,opts:data.sample||data.buf?{width:210,height:297,dimension:140,tab:5,numbers:true}:settings(),target:+$('target').value},data.buf?[data.buf]:[])
+ work.postMessage({...data,opts:data.sample||data.buf?{width:210,height:297,dimension:140,mode:$('method').value,tab:5,numbers:true}:settings(),target:+$('target').value},data.buf?[data.buf]:[])
 }
 async function sample(){
  if(loading)return
@@ -1314,10 +1398,34 @@ work.onmessage=({data})=>{
 function updateRange(){
  const r=$('range'),max=+r.max,min=+r.min
  r.style.setProperty('--progress',((r.value-min)/(max-min||1))*100+'%')
- $('reduced').textContent=Math.round(100*(1-r.value/result.count))+'% reduction'
+ const view=previewData||result
+ const matches=view.target===+r.value&&(previewData?view.mode:view.opts.mode)===$('method').value
+ const reduction=100*(1-(matches?view.mesh.f.length:r.value)/result.count)
+ $('reduced').textContent=(reduction>99.9?'>99.9':+reduction.toFixed(1))+'% reduction'
+ updateFineFaces()
+}
+// Show physical size at the selected print scale, even before unfolding.
+function updateFineFaces(){
+ const note=$('fineFaces'),current=previewData||result
+ note.hidden=true
+ if(!current||current.target!==+$('target').value||!+$('height').value||
+    (previewData?current.mode:current.opts.mode)!==$('method').value)return
+ const {v,f}=current.mesh,size=bounds(v).size,scale=+$('height').value/(size[2]||Math.max(...size))
+ const tiny=f.filter(t=>{
+  const longest=Math.max(...t.map((a,i)=>lengthOf(sub(v[a],v[t[(i+1)%3]]))))
+  return lengthOf(norm(v,t))*scale<2*longest
+ }).length
+ if(!tiny)return
+ note.textContent=num(tiny)+(tiny===1?' face':' faces')+' under 2 mm high. Try fewer faces or a larger model.'
+ note.hidden=false
 }
 function change(){
  if(!result)return
+ if(previewData&&['method','target','range'].includes(this.id)){
+  previewData=null;showBase=false;$('compare').hidden=true
+  $('preview').lastElementChild.textContent='Preview simplification'
+  draw()
+ }
  if(this.id==='range')$('target').value=this.value
  if(this.id==='target')$('range').value=this.value
  $('width').disabled=!$('tabs').checked
