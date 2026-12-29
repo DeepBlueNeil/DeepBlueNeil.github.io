@@ -265,6 +265,17 @@
                     <div><label class="block text-[10px] text-gray-500 mb-1">Panel Rotation (Sec)</label><input id="set-panel-speed" type="number" min="5" value="15" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-xs"></div>
                     <div><label class="block text-[10px] text-gray-500 mb-1">Wallpaper (Sec)</label><input id="set-bg-speed" type="number" min="10" value="60" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white text-xs"></div>
                 </div>
+                <div class="flex items-center justify-between gap-3 mt-4">
+                    <label class="text-sm text-gray-300" for="set-windy-speed">Windy map refresh</label>
+                    <select id="set-windy-speed" class="bg-gray-800 border border-gray-700 rounded p-2 text-white text-sm">
+                        <option value="1">Every minute</option>
+                        <option value="5" selected>Every 5 minutes</option>
+                        <option value="10">Every 10 minutes</option>
+                        <option value="15">Every 15 minutes</option>
+                        <option value="30">Every 30 minutes</option>
+                        <option value="60">Every hour</option>
+                    </select>
+                </div>
             </div>
 
             <!-- Weather Location -->
@@ -332,9 +343,20 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs text-gray-400 mb-1">Background Style</label>
+                        <label for="set-bg-genre" class="block text-xs text-gray-400 mb-1">Wallpaper category</label>
                         <select id="set-bg-genre" onchange="previewBackground(this.value)" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white">
+                            <option value="random">Random · All categories</option>
+                            <option value="nz">New Zealand</option>
                             <option value="nature">Nature</option>
+                            <option value="forests">Forests</option>
+                            <option value="falls">Waterfalls</option>
+                            <option value="aurora">Aurora</option>
+                            <option value="birds">Birds</option>
+                            <option value="flowers">Flowers</option>
+                            <option value="storms">Storms</option>
+                            <option value="desert">Deserts</option>
+                            <option value="underwater">Underwater</option>
+                            <option value="sunset">Sunrise &amp; Sunset</option>
                             <option value="city">City</option>
                             <option value="cars">Cars</option>
                             <option value="art">Art</option>
@@ -345,6 +367,13 @@
                             <option value="mountains">Mountains</option>
                             <option value="cyberpunk">Cyberpunk / Neon</option>
                         </select>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-center mt-4">
+                    <div id="wallpaper-preview" aria-hidden="true" class="bg-gray-800 bg-cover bg-center rounded-lg shrink-0 border border-gray-700" style="width:72px;height:128px"></div>
+                    <div>
+                        <p id="wallpaper-info" class="text-sm text-gray-300 mb-2" role="status"></p>
+                        <button type="button" class="text-sm text-accent font-bold rounded-md bg-gray-800 px-3 py-2 hover:bg-gray-700" onclick="previewBackground(wallpaperPicker.value)">Next photo</button>
                     </div>
                 </div>
             </div>
@@ -450,7 +479,7 @@
             <div id="panel-windy" class="carousel-item">
                 <div class="inner-frame !p-0 bg-gray-900">
                      <iframe 
-                        id="windy-iframe"
+                        title="Windy weather map" id="windy-iframe"
                         src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=10&overlay=wind&product=ecmwf&level=surface&lat=-40.338&lon=175.480" 
                         style="border:0; width:100%; height:100%;" 
                         frameborder="0" scrolling="no">
@@ -509,126 +538,122 @@
             slate:    { bg: "rgba(30, 33, 40, 0.85)", accent: "#e2e8f0", secondary: "#94a3b8" }  
         };
 
+        // Unsplash photo IDs. Keep the portrait crop and image quality in one place.
         const WALLPAPERS = {
             nature: [
-                "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1501854140884-074bf86ee924?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1439853949127-fa647821eba0?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1472214103451-9374bd1c798e", "1441974231531-c6227db76b6e", "1470071459604-3b5ec3a7fe05",
+                "1501854140884-074bf86ee924", "1469474968028-56623f02e42e", "1447752875215-b2761acb3c5d",
+                "1518173946687-a4c8892bbd9f", "1439853949127-fa647821eba0", "1475924156734-496f6cac6ec1",
+                "1504608524841-42fe6f032b4b"
             ],
             city: [
-                "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1449824913929-4bdd42b98d04?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1485871981535-5b15f5724338?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1519681393798-38e43269d877?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1534430480872-3498386e7856?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1496442226666-8d4a0e94f389?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1506146332389-18140dc7b2fb?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1477959858617-67f85cf4f1df", "1480714378408-67cf0d13bc1b", "1514565131-fce0801e5785",
+                "1449824913929-4bdd42b98d04", "1485871981535-5b15f5724338", "1513635269975-59663e0ac1ad",
+                "1534430480872-3498386e7856", "1496442226666-8d4a0e94f389", "1506146332389-18140dc7b2fb"
             ],
             cars: [
-                "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1503376763036-066120622c74?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1590247813693-5541d1c609fd?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1492144534655-ae79c964c9d7", "1503376763036-066120622c74", "1583121274602-3e2820c69888",
+                "1552519507-da3b142c6e3d", "1549317661-bd32c8ce0db2", "1617788138017-80ad40651399",
+                "1568605117036-5fe5e7bab0b7", "1550355291-bbee04a92027", "1511919884226-fd3cad34687c"
             ],
             art: [
-                "https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1569982175971-d92b01cf8694?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1604871000636-074fa5117945?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1550136513-548af4445338?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1515405295579-ba7b45403062?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1541701494587-cb58502866ab", "1550684848-fac1c5b4e853", "1569982175971-d92b01cf8694",
+                "1579546929518-9e396f3cc809", "1547891654-e66ed7ebb968", "1604871000636-074fa5117945",
+                "1563089145-599997674d42", "1550136513-548af4445338", "1549490349-8643362247b5",
+                "1515405295579-ba7b45403062"
             ],
             space: [
-                "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1462332420958-a05d1e002413?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1534849450954-41b917717727?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1538370965046-79c0d6907d47?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1614730341194-75c60740a2d3?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1484589065579-248aad0d8b13?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1451187580459-43490279c0fa", "1446776811953-b23d57bd21aa", "1543722530-d2c3201371e7",
+                "1462332420958-a05d1e002413", "1464802686167-b939a6910659", "1534849450954-41b917717727",
+                "1444703686981-a3abbc4d4fe3", "1538370965046-79c0d6907d47", "1614730341194-75c60740a2d3",
+                "1484589065579-248aad0d8b13"
             ],
             animals: [
-                "https://images.unsplash.com/photo-1546182990-79d50ed96f2a?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1517825738774-7de1c0ca5e60?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1474511320723-9a56873864b5?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1564349683130-112cb92fb138?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1518020382113-a5e8fcb0e4cb?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1555169062-0eb23fdc229c?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1501705388883-4ed8a543392c?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1543946602-9bc95e791b8d?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1550231862-23c28a7e0c4f?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1560062402-9989f6d7ab7a?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1546182990-79d50ed96f2a", "1517825738774-7de1c0ca5e60", "1474511320723-9a56873864b5",
+                "1564349683130-112cb92fb138", "1518020382113-a5e8fcb0e4cb", "1555169062-0eb23fdc229c",
+                "1501705388883-4ed8a543392c", "1543946602-9bc95e791b8d", "1550231862-23c28a7e0c4f",
+                "1560062402-9989f6d7ab7a", "1674036776186-4ac4213d3dde", "1727887746389-c85452dfa8cf"
             ],
             ocean: [
-                "https://images.unsplash.com/photo-1439405326854-014607f694d7?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1498623116890-37e912163d5d?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1468581264429-2548ef9eb732?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1505118380757-91f5f5632cb0?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1500930287596-c1ecbee37424?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1520942702018-0862200e6873?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1439405326854-014607f694d7", "1507525428034-b723cf961d3e", "1498623116890-37e912163d5d",
+                "1518837695005-2083093ee35b", "1468581264429-2548ef9eb732", "1505118380757-91f5f5632cb0",
+                "1500930287596-c1ecbee37424", "1519046904884-53103b34b206", "1559128010-7c1ad6e1b6a5",
+                "1520942702018-0862200e6873"
             ],
             minimalist: [
-                "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1481277542470-605612bd2d61?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1434494878577-86c23bcb06b9?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1500462918059-b1a0cb512f1d?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1534135548658-00d9841f3e9c?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1501696461415-6bd6660c6742?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1516214104703-d25079018369?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1494438639946-1ebd1d20bf85", "1507608616759-54f48f0af0ee", "1481277542470-605612bd2d61",
+                "1513542789411-b6a5d4f31634", "1449247709967-d4461a6a6103", "1434494878577-86c23bcb06b9",
+                "1500462918059-b1a0cb512f1d", "1534135548658-00d9841f3e9c", "1501696461415-6bd6660c6742",
+                "1516214104703-d25079018369"
             ],
             mountains: [
-                "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1483728642387-6c3ba6c6b870?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1519681393798-38e43269d877?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1454372182658-c712e4c5a1db?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1483728642387-6c3ba6c6b870?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1486911278844-a81c5267e227?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1464822759023-fed622ff2c3b", "1454496522488-7a8e488e8606", "1486870591958-9b9d0d1dda99",
+                "1483728642387-6c3ba6c6b870", "1519681393798-38e43269d877", "1454372182658-c712e4c5a1db",
+                "1486911278844-a81c5267e227", "1483729558449-99ef09a8c325"
             ],
             cyberpunk: [
-                "https://images.unsplash.com/photo-1555680202-c86f0e12f086?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1515462277126-2dd0c162007a?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1510312305653-8ed496efae77?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1554629947-334ff61d85dc?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1601042879364-f3947d3f9c16?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1502899576159-f224dc2349fa?auto=format&fit=crop&w=1080&h=1920&q=80",
-                "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1080&h=1920&q=80"
+                "1555680202-c86f0e12f086", "1515462277126-2dd0c162007a", "1510312305653-8ed496efae77",
+                "1601042879364-f3947d3f9c16", "1519608487953-e999c86e7455", "1502899576159-f224dc2349fa",
+                "1542831371-29b0f74f9713", "1724690951194-2022018ca8b5", "1670960763844-10278a725ac7",
+                "1660477703315-516fe0575770", "1716101453286-45d898a75a8e", "1644919370500-01eb64d2a719"
+            ],
+            nz: [
+                "1591640040362-f55d95a6b2bc", "1706820642815-59f2ff67cfde", "1692356573087-00b545ac4694",
+                "1629153990811-1120a18966ce", "1656119651648-1d53016939c9", "1660112359922-86b80f2401b8",
+                "1753543565704-41527a4dfcf6", "1533883355737-25ab4d1fbefb", "1494500764479-0c8f2919a3d8",
+                "1540206961177-1ccca2469cc5", "1608640520383-f4b68313cc57", "1580853891611-7333e2d8fc53"
+            ],
+            forests: [
+                "1532775946639-ebb276eb9a1c", "1641390510397-5148a6e59ab4", "1641935013878-1ec0c6ad6f81",
+                "1506452305024-9d3f02d1c9b5", "1550177609-28c7958cd54c", "1582577853998-e1e00dfc1940",
+                "1600340053706-32d1278206ef", "1715274577052-bb0c1ae3a052", "1630131779357-1e3c803d37d9",
+                "1533201184755-7b061cef0fe5"
+            ],
+            falls: [
+                "1656376406194-58d496c7e122", "1639974394016-17514ffd4de5", "1693521253988-90b9f0a137e3",
+                "1639974394003-0eab70b8ed28", "1543365244-798a705447a0", "1681855862489-dcba6fc6933c",
+                "1652821173271-c2af1ef81331", "1623817306361-6eac7cba68a2", "1544119339-7ca107ba27c4",
+                "1764957080710-db28510bf6b5"
+            ],
+            desert: [
+                "1691520395311-8ef9a68dd1f9", "1677169817064-ba8f0209a80e", "1587157805590-21410968f09a",
+                "1515229854190-c901682aded6", "1684097907848-dd23717cca67", "1660165117623-ce8d7402ff7b",
+                "1672764795545-b8cfee612fbb", "1720986316247-1177c8058103"
+            ],
+            aurora: [
+                "1485724417692-19b9fb72d5ce", "1677596146762-e510e4a8faf5", "1680666032153-46856cdcb21f",
+                "1776854660396-885fa89799cd", "1780995175298-5b1abe9642cc", "1764957081234-743654557f99",
+                "1488415032361-b7e238421f1b", "1556554883-5701482655e0", "1508234562163-534667a7e3ea",
+                "1735475184407-514375a6537d", "1507065013285-ea0e21dde29a"
+            ],
+            birds: [
+                "1756697678945-fb60e933d14e", "1520552159191-e28a1d9f0d7e", "1744790402799-ec4801f9bc81",
+                "1543549790-8b5f4a028cfb", "1557998874-9aa75f01da5f", "1637772833310-afefc6757cb7",
+                "1614243661752-7aa80fd12193", "1696407336935-57904fc0b119", "1694852753508-2c840d869875",
+                "1744480175807-dbfae3cf7405"
+            ],
+            flowers: [
+                "1724392667914-a6d2e0e25029", "1691770813803-ad49ceab9d5c", "1707608030497-d3827f8e91b7",
+                "1662491535718-e0d9c0b4a04e", "1762685374566-8fb21ab89349", "1755005616014-6abc4d7487f5",
+                "1559150182-a7144f7628f9", "1651244135456-cc34e401f4dd", "1586688507027-2beed5b25997",
+                "1705068947644-60cfc18e48f6"
+            ],
+            storms: [
+                "1609515429091-d468f81cc940", "1719084462729-4e536849b644", "1691438929124-ad2ea67dd190",
+                "1661595134223-cd1886af36a9", "1492011221367-f47e3ccd77a0", "1429552077091-836152271555",
+                "1561495249-db07c3bbe793", "1624952911535-cfe35fbb4d8c", "1683689169695-0e6ef4861efd"
+            ],
+            underwater: [
+                "1533713692156-f70938dc0d54", "1691774786319-64e2a13bc3c5", "1573062940428-05b197f92eb6",
+                "1709483095301-2d1f3e95b1d4", "1759202096361-809b7e083709", "1569933132718-d29088ecb9fe",
+                "1533787896899-91b040188f57", "1633511085115-36c97d9cb5dd", "1581242163695-19d0acfd486f",
+                "1509747129352-c4244f0b9bf9"
+            ],
+            sunset: [
+                "1520680600204-deec0809243a", "1650268373673-414c1056f1df", "1551289261-b522a3060470",
+                "1651166403368-0cd7b89a2792", "1683878483072-c8bba09035d5", "1725743276323-9e3a1eaabd73",
+                "1507202149208-29670519ac08", "1743309411498-a0f4f4b96b65", "1711528718695-de977a71c059",
+                "1445265059070-c6d7f44a0952"
             ]
         };
 
@@ -641,6 +666,7 @@
             calendarUrl: "https://calendar.google.com/calendar/embed?height=600&wkst=1&bgcolor=%23ffffff&mode=AGENDA&showTitle=0&showNav=0&showDate=1&showPrint=0&showTabs=0&showCalendars=0&src=viviersdrakecalendar%40gmail.com&ctz=Pacific%2FAuckland&color=%230B8043",
             headerRotateInterval: 30000,
             panelRotateInterval: 15000,
+            windyInterval: 300000,
             wallpaperInterval: 60000, 
             theme: "midnight",
             bgGenre: "nature",
@@ -659,13 +685,120 @@
             root.style.setProperty('--accent-secondary', theme.secondary);
         }
 
-        function previewBackground(genre) {
-            const list = WALLPAPERS[genre] || WALLPAPERS.nature;
-            const url = list[Math.floor(Math.random() * list.length)]
-                .replace('w=1080&h=1920&q=80', 'w=900&h=1600&q=65');
-            const bg = document.getElementById('bg-layer');
-            bg.style.backgroundImage = `url('${url}')`;
+        const allWallpapers = Object.values(WALLPAPERS).flat();
+        const decks = new Map();
+        const wallpaperPicker = document.getElementById('set-bg-genre');
+        const wallpaperPreview = document.getElementById('wallpaper-preview');
+        const wallpaperInfo = document.getElementById('wallpaper-info');
+        const wallpaperLayer = document.getElementById('bg-layer');
+        let activePhoto = null, samplePhoto = null, backgroundRequest = 0, previewRequest = 0;
+        const collection = genre => genre === 'random' ? allWallpapers : WALLPAPERS[genre] || WALLPAPERS.nature;
+
+        function drawPhoto(genre, previous) {
+            let deck = decks.get(genre);
+            if (!deck?.length) {
+                deck = [...collection(genre)];
+                for (let i=deck.length-1; i>0; i--) {
+                    const j = Math.floor(Math.random() * (i+1));
+                    [deck[i],deck[j]] = [deck[j],deck[i]];
+                }
+                decks.set(genre, deck);
+            }
+            if (deck.length > 1 && deck[deck.length-1] === previous) {
+                [deck[0],deck[deck.length-1]] = [deck[deck.length-1],deck[0]];
+            }
+            return deck.pop();
         }
+
+        function loadPhoto(genre, previous, current, ready, failed) {
+            let remaining = Math.min(6, collection(genre).length);
+            function attempt() {
+                if (!current()) return;
+                if (remaining-- <= 0) { failed(); return; }
+                const id = drawPhoto(genre, previous);
+                const img = new Image();
+                const timer = setTimeout(retry, 9000);
+                function retry() {
+                    clearTimeout(timer);
+                    img.onload = img.onerror = null;
+                    attempt();
+                }
+                img.onerror = retry;
+                img.onload = () => {
+                    clearTimeout(timer);
+                    if (current()) ready({id, url: img.src, genre});
+                };
+                img.src = 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=1080&h=1920&q=80';
+            }
+            attempt();
+        }
+
+        function previewBackground(genre, useActive = false) {
+            const previous = samplePhoto?.id || activePhoto?.id;
+            const ticket = ++previewRequest;
+            samplePhoto = null;
+            wallpaperInfo.textContent = 'Loading preview…';
+            function show(photo) {
+                samplePhoto = photo;
+                wallpaperPreview.style.backgroundImage = 'url("' + photo.url + '")';
+                const count = collection(genre).length;
+                wallpaperInfo.textContent = genre === 'random'
+                    ? count + ' photos across all categories'
+                    : count + ' photos in this category';
+            }
+            if (useActive && activePhoto?.genre === genre) return show(activePhoto);
+            loadPhoto(genre, previous, () => ticket === previewRequest, show, () => {
+                wallpaperPreview.style.backgroundImage = 'none';
+                wallpaperInfo.textContent = 'Preview unavailable. Try another photo.';
+            });
+        }
+
+        function applyPhoto(photo, ticket) {
+            if (activePhoto?.id === photo.id) {
+                activePhoto = photo;
+                wallpaperLayer.style.opacity = '0.85';
+                return;
+            }
+            const swap = () => {
+                if (ticket !== backgroundRequest) return;
+                activePhoto = photo;
+                wallpaperLayer.style.backgroundImage = 'url("' + photo.url + '")';
+                wallpaperLayer.style.opacity = '0.85';
+            };
+            if (!activePhoto) return swap();
+            wallpaperLayer.style.opacity = '0';
+            setTimeout(swap, matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1000);
+        }
+
+        function updateBackground(selected = null) {
+            const ticket = ++backgroundRequest;
+            wallpaperLayer.style.opacity = '0.85';
+            if (selected?.genre === CONFIG.bgGenre) return applyPhoto(selected, ticket);
+            loadPhoto(CONFIG.bgGenre, activePhoto?.id, () => ticket === backgroundRequest,
+                photo => applyPhoto(photo, ticket), () => {
+                    // A slow connection should never replace a working wallpaper with a blank.
+                    if (!activePhoto) wallpaperLayer.style.backgroundImage = 'linear-gradient(145deg,#164e63,#172554 50%,#1e1b4b)';
+                });
+        }
+
+        // Reload the existing map with all its original units, location and overlay intact.
+        const windyFrame = document.getElementById('windy-iframe');
+        const windyURL = windyFrame.src;
+        const windyMinutes = [1, 5, 10, 15, 30, 60];
+        let lastWindyRefresh = Date.now();
+        function refreshWindyIfDue() {
+            if (Date.now() - lastWindyRefresh < CONFIG.windyInterval || document.hidden || !navigator.onLine) return;
+            // A playing map finishes its turn before we reload it off screen.
+            if (document.getElementById('panel-windy').classList.contains('pos-center')) return;
+            const url = new URL(windyURL);
+            lastWindyRefresh = Date.now();
+            url.searchParams.set('_refresh', String(lastWindyRefresh));
+            windyFrame.src = url.href;
+        }
+        document.addEventListener('visibilitychange', refreshWindyIfDue);
+        window.addEventListener('online', refreshWindyIfDue);
+        setInterval(refreshWindyIfDue, 15000);
+
 
         function updateCalendar(forceReload = false) {
             const iframe = document.getElementById('calendar-iframe');
@@ -808,7 +941,8 @@
                     CONFIG.calendarUrl = parsed.calendarUrl || CONFIG.calendarUrl;
                     CONFIG.wallpaperInterval = parsed.wallpaperInterval || CONFIG.wallpaperInterval;
                     CONFIG.theme = parsed.theme || CONFIG.theme;
-                    CONFIG.bgGenre = parsed.bgGenre || CONFIG.bgGenre;
+                    CONFIG.bgGenre = parsed.bgGenre === 'random' || Object.hasOwn(WALLPAPERS, parsed.bgGenre) ? parsed.bgGenre : 'nature';
+                    if (windyMinutes.includes(parsed.windyInterval / 60000)) CONFIG.windyInterval = parsed.windyInterval;
                     CONFIG.events = parsed.events || CONFIG.events;
                     CONFIG.countdownSource = ['calendar','manual','both'].includes(parsed.countdownSource)
                         ? parsed.countdownSource : CONFIG.events.length ? 'both' : 'calendar';
@@ -821,7 +955,9 @@
         function openSettings() {
             document.getElementById('settings-modal').classList.remove('hidden');
             document.getElementById('set-theme').value = CONFIG.theme || 'midnight';
-            document.getElementById('set-bg-genre').value = CONFIG.bgGenre || 'nature';
+            document.getElementById('set-windy-speed').value = String(CONFIG.windyInterval / 60000);
+            wallpaperPicker.value = CONFIG.bgGenre;
+            previewBackground(CONFIG.bgGenre, true);
             document.getElementById('set-calendar-url').value = CONFIG.calendarUrl || '';
             document.getElementById('location-status').textContent = `Current: ${CONFIG.locationName || 'Palmerston North'} (${CONFIG.lat.toFixed(2)}, ${CONFIG.long.toFixed(2)})`;
             document.getElementById('location-status').className = "text-[10px] text-gray-500 mt-2 pl-1 italic";
@@ -842,6 +978,8 @@
         }
 
         function closeSettings() {
+            ++previewRequest;
+            samplePhoto = null;
             document.getElementById('settings-modal').classList.add('hidden');
             loadSettings(); 
         }
@@ -859,7 +997,9 @@
             }
 
             CONFIG.theme = document.getElementById('set-theme').value;
-            CONFIG.bgGenre = document.getElementById('set-bg-genre').value;
+            CONFIG.bgGenre = wallpaperPicker.value;
+            CONFIG.windyInterval = Number(document.getElementById('set-windy-speed').value) * 60000;
+            refreshWindyIfDue();
             
             const headerSpeed = parseInt(document.getElementById('set-header-speed').value) || 30;
             const panelSpeed = parseInt(document.getElementById('set-panel-speed').value) || 15;
@@ -889,7 +1029,9 @@
             }
             
             applyTheme(CONFIG.theme);
-            updateBackground(true);
+            ++previewRequest;
+            updateBackground(samplePhoto);
+            samplePhoto = null;
             updateCalendar(true);
 
             CONFIG.events = newEvents;
@@ -1057,19 +1199,6 @@
             }
         }
 
-        function updateBackground(forceUpdate = false) {
-            const bg = document.getElementById('bg-layer');
-            const genre = CONFIG.bgGenre || 'nature';
-            const list = WALLPAPERS[genre] || WALLPAPERS.nature;
-            const url = list[Math.floor(Math.random() * list.length)];
-            const img = new Image();
-            img.src = url;
-            img.onload = () => {
-                bg.style.opacity = 0;
-                setTimeout(() => { bg.style.backgroundImage = `url('${url}')`; bg.style.opacity = 0.85; }, 1000);
-            };
-        }
-
         function getWeatherIcon(code) {
              if (code <= 1) return '<i class="fa-solid fa-sun"></i>';
              if (code <= 3) return '<i class="fa-solid fa-cloud"></i>';
@@ -1195,7 +1324,8 @@
 
         function rotatePanels() { 
             currentIndex = (currentIndex + 1) % panelIds.length; 
-            updateCarousel(panelIds, currentIndex); 
+            updateCarousel(panelIds, currentIndex);
+            refreshWindyIfDue();
         }
 
         let panelInterval, wallpaperInterval, wordInterval, headerInterval, calendarInterval;
@@ -1207,7 +1337,9 @@
             if(calendarInterval) clearInterval(calendarInterval);
             
             panelInterval = setInterval(rotatePanels, CONFIG.panelRotateInterval);
-            wallpaperInterval = setInterval(updateBackground, CONFIG.wallpaperInterval);
+            wallpaperInterval = setInterval(() => {
+                if (!document.hidden && document.getElementById('settings-modal').classList.contains('hidden')) updateBackground();
+            }, CONFIG.wallpaperInterval);
             wordInterval = setInterval(() => { updateWord(); updateFact(); }, 600000); // 10 minutes
             headerInterval = setInterval(rotateHeader, CONFIG.headerRotateInterval);
             calendarInterval = setInterval(refreshCalendarIfDue, CALENDAR_REFRESH_INTERVAL);
@@ -1226,7 +1358,7 @@
         updateFact(); 
         fetchWeather(); 
         updateClock(); 
-        updateBackground(true);
+        updateBackground();
         
         // Only hours and minutes are displayed, so a per-second repaint is wasteful.
         setInterval(updateClock, 60000);
