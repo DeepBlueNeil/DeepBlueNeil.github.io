@@ -110,6 +110,25 @@
         .pos-hidden-right { z-index: 10; opacity: 0; transform: translate3d(150%, 0, 0) scale(0.4); }
         .pos-hidden-left { z-index: 10; opacity: 0; transform: translate3d(-150%, 0, 0) scale(0.4); }
         .pos-hidden { display: none; }
+        /* The embedded map needs a real layout box even between carousel turns. */
+        #panel-windy.pos-hidden {
+            display: flex;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #panel-windy:not(.pos-center) #reload-windy { display: none; }
+        #reload-windy {
+            position: absolute;
+            right: 12px; bottom: 48px;
+            display: flex; gap: 7px; align-items: center;
+            background: rgba(12, 23, 34, .84);
+            color: white; border: 1px solid rgba(255,255,255,.32);
+            padding: 10px 14px; border-radius: 24px;
+            font-size: 13px; font-weight: 700;
+        }
+        #reload-windy:hover, #reload-windy:focus-visible { background: #0f172a; }
+        #reload-windy:active { transform: scale(.96); }
 
         .pos-center .detail-view { display: block; animation: fadeIn 1s ease-in forwards; }
         .pos-right .detail-view, .pos-left .detail-view, 
@@ -446,7 +465,7 @@
                             
                             <div class="w-full mb-3 shrink-0">
                                 <div class="bg-gray-900/40 rounded-xl p-3 backdrop-blur-sm border border-white/5">
-                                    <div class="text-[10px] text-gray-500 text-left mb-2 uppercase font-bold tracking-widest pl-1">Today's Forecast</div>
+                                    <div class="text-[10px] text-gray-500 text-left mb-2 uppercase font-bold tracking-widest pl-1">Next 12 hours</div>
                                     <div id="hourly-forecast" class="grid grid-cols-4 gap-2"></div>
                                 </div>
                             </div>
@@ -480,10 +499,13 @@
                 <div class="inner-frame !p-0 bg-gray-900">
                      <iframe 
                         title="Windy weather map" id="windy-iframe"
-                        src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=10&overlay=wind&product=ecmwf&level=surface&lat=-40.338&lon=175.480" 
+                        data-src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=10&overlay=wind&product=ecmwf&level=surface&lat=-40.338&lon=175.480" 
                         style="border:0; width:100%; height:100%;" 
                         frameborder="0" scrolling="no">
                     </iframe>
+                    <button type="button" id="reload-windy" title="Reload the Windy map">
+                        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Reload map
+                    </button>
                 </div>
             </div>
 
@@ -781,24 +803,50 @@
                 });
         }
 
-        // Reload the existing map with all its original units, location and overlay intact.
+        // Windy measures its viewport when it loads. A display:none ancestor gives it a 0 × 0 map.
         const windyFrame = document.getElementById('windy-iframe');
-        const windyURL = windyFrame.src;
+        const windyPanel = document.getElementById('panel-windy');
         const windyMinutes = [1, 5, 10, 15, 30, 60];
-        let lastWindyRefresh = Date.now();
-        function refreshWindyIfDue() {
-            if (Date.now() - lastWindyRefresh < CONFIG.windyInterval || document.hidden || !navigator.onLine) return;
-            // A playing map finishes its turn before we reload it off screen.
-            if (document.getElementById('panel-windy').classList.contains('pos-center')) return;
-            const url = new URL(windyURL);
-            lastWindyRefresh = Date.now();
-            url.searchParams.set('_refresh', String(lastWindyRefresh));
-            windyFrame.src = url.href;
-        }
-        document.addEventListener('visibilitychange', refreshWindyIfDue);
-        window.addEventListener('online', refreshWindyIfDue);
-        setInterval(refreshWindyIfDue, 15000);
+        let lastWindyRefresh = 0;
+        let windyPending = true;
+        let windySizeTimer;
 
+        function refreshWindyIfDue(manual = false) {
+            const now = Date.now();
+            if (!manual && !windyPending && now - lastWindyRefresh < CONFIG.windyInterval) return;
+            if (document.hidden || !navigator.onLine || !windyFrame.clientWidth || !windyFrame.clientHeight) {
+                windyPending = true;
+                return;
+            }
+            // Let an active map finish its turn unless the viewer explicitly asks for a reload.
+            if (!manual && lastWindyRefresh && windyPanel.classList.contains('pos-center')) return;
+            const url = new URL(windyFrame.dataset.src);
+            url.searchParams.set('_refresh', String(now));
+            windyFrame.src = url.href;
+            lastWindyRefresh = now;
+            windyPending = false;
+        }
+
+        function scheduleWindyResize() {
+            clearTimeout(windySizeTimer);
+            windySizeTimer = setTimeout(() => {
+                windyPending = true;
+                refreshWindyIfDue();
+            }, 600);
+        }
+        function startWindy() {
+            if ('ResizeObserver' in window) {
+                const observer = new ResizeObserver(scheduleWindyResize);
+                observer.observe(windyFrame);
+            } else {
+                window.addEventListener('resize', scheduleWindyResize);
+                scheduleWindyResize();
+            }
+            document.getElementById('reload-windy').addEventListener('click', () => refreshWindyIfDue(true));
+            document.addEventListener('visibilitychange', () => refreshWindyIfDue());
+            window.addEventListener('online', () => { windyPending = true; refreshWindyIfDue(); });
+            setInterval(refreshWindyIfDue, 15000);
+        }
 
         function updateCalendar(forceReload = false) {
             const iframe = document.getElementById('calendar-iframe');
@@ -1199,20 +1247,57 @@
             }
         }
 
-        function getWeatherIcon(code) {
-             if (code <= 1) return '<i class="fa-solid fa-sun"></i>';
-             if (code <= 3) return '<i class="fa-solid fa-cloud"></i>';
-             if (code <= 48) return '<i class="fa-solid fa-smog"></i>';
-             if (code <= 67) return '<i class="fa-solid fa-cloud-rain"></i>';
-             if (code <= 77) return '<i class="fa-regular fa-snowflake"></i>';
-             if (code <= 82) return '<i class="fa-solid fa-cloud-showers-heavy"></i>';
-             if (code <= 99) return '<i class="fa-solid fa-bolt"></i>';
-             return '<i class="fa-solid fa-cloud"></i>';
+        // Open-Meteo WMO codes. Keep each description and glyph together for every forecast panel.
+        const weatherConditions = new Map([
+            [0,  ['Clear sky', 'sun']],
+            [1,  ['Mainly clear', 'cloud-sun']],
+            [2,  ['Partly cloudy', 'cloud-sun']],
+            [3,  ['Overcast', 'cloud']],
+            [45, ['Fog', 'smog']],
+            [48, ['Freezing fog', 'smog']],
+            [51, ['Light drizzle', 'cloud-rain']],
+            [53, ['Moderate drizzle', 'cloud-rain']],
+            [55, ['Dense drizzle', 'cloud-rain']],
+            [56, ['Light freezing drizzle', 'cloud-rain']],
+            [57, ['Dense freezing drizzle', 'cloud-rain']],
+            [61, ['Light rain', 'cloud-rain']],
+            [63, ['Moderate rain', 'cloud-rain']],
+            [65, ['Heavy rain', 'cloud-showers-heavy']],
+            [66, ['Light freezing rain', 'cloud-rain']],
+            [67, ['Heavy freezing rain', 'cloud-showers-heavy']],
+            [71, ['Light snow', 'snowflake']],
+            [73, ['Moderate snow', 'snowflake']],
+            [75, ['Heavy snow', 'snowflake']],
+            [77, ['Snow grains', 'snowflake']],
+            [80, ['Light rain showers', 'cloud-rain']],
+            [81, ['Moderate rain showers', 'cloud-showers-heavy']],
+            [82, ['Violent rain showers', 'cloud-showers-heavy']],
+            [85, ['Light snow showers', 'snowflake']],
+            [86, ['Heavy snow showers', 'snowflake']],
+            [95, ['Thunderstorm', 'cloud-bolt']],
+            [96, ['Thunderstorm with light hail', 'cloud-bolt']],
+            [97, ['Heavy thunderstorm', 'cloud-bolt']],
+            [99, ['Thunderstorm with heavy hail', 'cloud-bolt']]
+        ]);
+
+        function weatherCondition(code) {
+            return weatherConditions.get(code) || ['Conditions unavailable', 'circle-question'];
+        }
+
+        function getWeatherIcon(code, isDay = 1) {
+            const [description, icon] = weatherCondition(code);
+            const symbol = isDay === 0 ? ({sun:'moon', 'cloud-sun':'cloud-moon'}[icon] || icon) : icon;
+            return `<i class="fa-solid fa-${symbol}" role="img" aria-label="${description}" title="${description}"></i>`;
+        }
+
+        function rainChance(value) {
+            return Number.isFinite(value) ? value + '%' : '—';
         }
 
         async function fetchWeather() {
             try {
                 const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.lat}&longitude=${CONFIG.long}&current_weather=true&hourly=temperature_2m,weathercode,precipitation_probability,windspeed_10m&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto`);
+                if (!res.ok) throw Error('Weather request failed');
                 const data = await res.json();
                 
                 const current = data.current_weather;
@@ -1220,29 +1305,26 @@
                 const daily = data.daily;
                 
                 document.getElementById('temp').textContent = Math.round(current.temperature) + "°";
-                document.getElementById('weather-main-icon').innerHTML = getWeatherIcon(current.weathercode);
+                document.getElementById('weather-main-icon').innerHTML = getWeatherIcon(current.weathercode, current.is_day);
                 document.getElementById('weather-location').textContent = CONFIG.locationName; 
                 
-                const codes = { 0:"Clear Sky", 1:"Mainly Clear", 2:"Partly Cloudy", 3:"Overcast", 45:"Fog", 51:"Drizzle", 61:"Rain", 95:"Storm" };
-                document.getElementById('condition').textContent = codes[current.weathercode] || "Unknown";
+                document.getElementById('condition').textContent = weatherCondition(current.weathercode)[0];
                 document.getElementById('high-low').textContent = `H: ${Math.round(data.daily.temperature_2m_max[0])}°  L: ${Math.round(data.daily.temperature_2m_min[0])}°`;
 
-                const currentHourISO = new Date().toISOString().slice(0, 13);
-                let currentHourIndex = hourly.time.findIndex(t => t.startsWith(currentHourISO));
-                if (currentHourIndex === -1) currentHourIndex = 0;
-
+                // Both fields are in the forecast location's time zone (timezone=auto).
+                const localHour = current.time.slice(0, 13);
+                const currentHourIndex = hourly.time.findIndex(t => t.startsWith(localHour));
                 document.getElementById('wind-speed').textContent = current.windspeed;
-                document.getElementById('precip-prob').textContent = (hourly.precipitation_probability[currentHourIndex] || 0) + "%";
+                document.getElementById('precip-prob').textContent = rainChance(hourly.precipitation_probability[currentHourIndex]);
 
                 const forecastStrip = document.getElementById('hourly-forecast');
                 forecastStrip.innerHTML = '';
                 
-                for (let i = 1; i <= 4; i++) {
+                for (let i = 1; currentHourIndex >= 0 && i <= 4; i++) {
                     const idx = currentHourIndex + (i * 3);
                     if (idx < hourly.time.length) {
                         const timeStr = hourly.time[idx];
-                        const dateObj = new Date(timeStr);
-                        const hours = dateObj.getHours();
+                        const hours = Number(timeStr.slice(11, 13));
                         const ampm = hours >= 12 ? 'pm' : 'am';
                         const hour12 = hours % 12 || 12;
                         
@@ -1256,7 +1338,7 @@
                             <span class="text-[10px] text-gray-400 font-bold">${hour12}${ampm}</span>
                             <span class="text-lg my-0 text-gray-200">${icon}</span>
                             <span class="text-xs font-bold">${temp}°</span>
-                            <span class="text-[9px] text-blue-400">${precip}%</span>
+                            <span class="text-[9px] text-blue-400">${rainChance(precip)}</span>
                         `;
                         forecastStrip.appendChild(div);
                     }
@@ -1266,7 +1348,7 @@
                 weeklyList.innerHTML = '';
                 
                 for(let i=1; i<=5; i++) {
-                    const date = new Date(daily.time[i]);
+                    const date = parseLocalDate(daily.time[i]);
                     const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
                     const max = Math.round(daily.temperature_2m_max[i]);
                     const min = Math.round(daily.temperature_2m_min[i]);
@@ -1283,7 +1365,15 @@
                     weeklyList.appendChild(row);
                 }
 
-            } catch(e) { console.error(e); }
+            } catch (error) {
+                console.error(error);
+                const condition = document.getElementById('condition');
+                if (condition.textContent === 'Loading...') {
+                    document.getElementById('weather-location').textContent = CONFIG.locationName;
+                    document.getElementById('weather-main-icon').innerHTML = getWeatherIcon(null);
+                    condition.textContent = 'Weather unavailable';
+                }
+            }
         }
 
         function protectBurnIn() {
@@ -1294,6 +1384,7 @@
 
         const panelIds = ['panel-weather', 'panel-calendar', 'panel-windy', 'panel-countdown', 'panel-word', 'panel-fact'];
         let currentIndex = 0;
+        let factHasBeenShown = false;
 
         function updateCarousel(ids, currentIdx) {
             const total = ids.length;
@@ -1307,7 +1398,14 @@
                 else if (index === rightIndex) el.classList.add('pos-right');
                 else el.classList.add('pos-hidden'); 
 
-                if (id === 'panel-fact' && index === currentIdx) fitFact();
+                // Prepare the next fact as its preview enters, then keep it steady while it's read.
+                if (id === 'panel-fact') {
+                    if (index === rightIndex && factHasBeenShown) updateFact();
+                    if (index === currentIdx) {
+                        factHasBeenShown = true;
+                        fitFact();
+                    }
+                }
 
                 // Live embedded pages are costly to paint on a Raspberry Pi.
                 // Keep them loaded, but paint only the active centre panel.
@@ -1340,7 +1438,7 @@
             wallpaperInterval = setInterval(() => {
                 if (!document.hidden && document.getElementById('settings-modal').classList.contains('hidden')) updateBackground();
             }, CONFIG.wallpaperInterval);
-            wordInterval = setInterval(() => { updateWord(); updateFact(); }, 600000); // 10 minutes
+            wordInterval = setInterval(updateWord, 600000); // 10 minutes
             headerInterval = setInterval(rotateHeader, CONFIG.headerRotateInterval);
             calendarInterval = setInterval(refreshCalendarIfDue, CALENDAR_REFRESH_INTERVAL);
         }
@@ -1367,6 +1465,7 @@
         
         restartTimers(); 
         updateCarousel(panelIds, currentIndex);
+        startWindy();
     </script>
 </body>
 </html>
