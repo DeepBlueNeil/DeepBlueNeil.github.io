@@ -62,6 +62,18 @@
             <p class="text-base text-emerald-50/90 mt-3">Select an application to launch</p>
         </header>
 
+        <a href="./newyear.html" id="newyear" class="card-hover group flex items-center justify-between rounded-3xl border border-amber-200/30 mb-5 p-6 sm:p-7 text-amber-100" style="background:linear-gradient(110deg,#080e26ef,#382955ee)">
+            <span class="flex gap-4 items-center">
+                <svg viewBox="0 0 36 36" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 3v8m0 14v8M3 18h8m14 0h8M7 7l6 6m10 10 6 6M7 29l6-6m10-10 6-6M18 17v2m-1-1h2"/></svg>
+                <span><strong class="block text-xl">New Year Countdown</strong><span class="text-sm text-amber-50/80">New Zealand time · Full-screen fireworks</span></span>
+            </span>
+            <span aria-hidden="true" class="text-2xl">→</span>
+        </a>
+        <script>
+            const nzDate = new Intl.DateTimeFormat('en-GB', {timeZone:'Pacific/Auckland',day:'2-digit',month:'2-digit'}).format(new Date());
+            if (!['30/12','31/12','01/01'].includes(nzDate)) document.getElementById('newyear').remove();
+        </script>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <!-- Morning Briefing Card -->
             <a href="./briefing.html" class="card-hover group flex flex-col rounded-3xl hover:border-blue-400/60 p-6 sm:p-7 hover:shadow-blue-500/10">

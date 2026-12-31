@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060a1c">
+<title>New Year Countdown · Aotearoa</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{background:linear-gradient(#040616,#101838 55%,#593766 82%,#081128);color:#fffbef;font-family:Arial,Helvetica,sans-serif;text-align:center;--u:min(1vw,1.82vh);--gold:#ffda92}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding-bottom:10vh;text-shadow:0 0 2vw #040618}
+h1,p{margin:0}h1{font-size:calc(1.35 * var(--u));text-transform:uppercase;letter-spacing:.42em;padding-left:.42em;font-weight:600;color:var(--gold)}
+#year{font:normal calc(10 * var(--u))/1.12 Georgia,'Times New Roman',serif;letter-spacing:.025em;background:linear-gradient(165deg,#fff7d8 15%,#f2bd6c 55%,#fff3c5);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
+.ornament{display:flex;gap:1.8vw;align-items:center;justify-content:center;margin:1vh 0 2vh}
+.ornament:before,.ornament:after{content:'';width:10vw;height:1px;background:linear-gradient(90deg,transparent,#ffda92)}
+.ornament:after{transform:rotate(180deg)}
+#clock{display:flex;align-items:flex-start;justify-content:center;font-variant-numeric:tabular-nums;font-size:calc(17.3 * var(--u));font-weight:700;line-height:1;filter:drop-shadow(0 0 18px #ffe7a816)}
+.unit{display:grid;justify-items:center;width:1.21em}
+.unit b{letter-spacing:-.048em;padding-right:.048em}
+.unit small{color:var(--gold);text-transform:uppercase;letter-spacing:.28em;font-size:.082em;font-weight:600;padding-left:.28em;margin-top:.7em}
+.unit:not([hidden])+.unit{margin-left:.22em;position:relative}
+.unit:not([hidden])+.unit:before{content:'';position:absolute;left:-.15em;top:.322em;width:.075em;height:.075em;border-radius:50%;background:var(--gold);box-shadow:0 .265em var(--gold)}
+[hidden]{display:none!important}
+#zone{font-size:calc(1.04 * var(--u));letter-spacing:.32em;text-transform:uppercase;display:flex;align-items:center;gap:1em;color:#e9e6ff;margin-top:6vh;line-height:1.5}
+#zone:before,#zone:after{content:'✦';color:var(--gold)}
+#last{font-size:min(44vw,50vh);line-height:1;font-weight:700;letter-spacing:-.05em;padding-right:.05em}
+.finale .ornament,.finale h1,.finale #zone{display:none}
+.party h1{font-size:calc(4.9 * var(--u));letter-spacing:.14em;padding-left:.14em;color:#fff7e4;text-shadow:0 3px 32px #0b0928}
+.party #year{font-size:calc(21 * var(--u))}.party #zone{margin-top:1vh}
+body.days #clock{font-size:calc(14 * var(--u))}
+nav{position:fixed;right:3vw;top:4vh;display:flex;gap:8px;align-items:center;transition:opacity .45s}
+button{cursor:pointer;display:grid;place-items:center;color:#fff;border:1px solid #ffffff38;background:#141932aa;border-radius:50%;width:44px;height:44px}
+button:hover,button:focus-visible{border-color:#ffda92;color:#ffda92}
+.idle{cursor:none}.idle nav:not(:focus-within){opacity:0}.idle nav:has(button:focus:not(:focus-visible)){opacity:0}
+@media(max-aspect-ratio:1/1){h1{font-size:3vw}#year{font-size:18vw}.unit small{font-size:1.95vw}#zone{font-size:2.2vw}.ornament{margin:2vh 0 3vh}.party h1{font-size:7vw}.party #year{font-size:27vw}#clock{font-size:19vw}body.days #clock{font-size:15.5vw}.days .unit small{font-size:1.6vw}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<h1 id="title">Countdown to</h1>
+<div class="ornament"><div id="year"></div></div>
+<div id="clock" role="timer">
+<div class="unit" id="daybox" hidden><b id="d"></b><small>Days</small></div>
+<div class="unit"><b id="h"></b><small>Hours</small></div>
+<div class="unit"><b id="m"></b><small>Minutes</small></div>
+<div class="unit"><b id="s"></b><small>Seconds</small></div>
+</div>
+<div id="last" hidden role="timer"></div>
+<p id="zone">New Zealand Time</p>
+</main>
+<nav>
+<button id="motion" title="Pause fireworks" aria-label="Pause fireworks"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path id="playicon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+<button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</nav>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const nz=new Intl.DateTimeFormat('en-NZ',{timeZone:'Pacific/Auckland',year:'numeric',month:'numeric',day:'numeric',hourCycle:'h23',hour:'numeric',minute:'numeric',second:'numeric'});
+function local(t){
+ const v=Object.fromEntries(nz.formatToParts(t).map(p=>[p.type,+p.value]));
+ return Date.UTC(v.year,v.month-1,v.day,v.hour,v.minute,v.second)
+}
+function target(now){
+ const today=new Date(local(now)),year=today.getUTCFullYear()+(today.getUTCMonth()===0&&today.getUTCDate()===1?0:1)
+ const jan=Date.UTC(year,0,1)
+ return {year,at:jan-(local(jan)-jan)}
+}
+const eventTime=target(Date.now())
+$('year').textContent=eventTime.year
+let party=false,prev=-1
+const pad=n=>String(n).padStart(2,'0')
+function tick(){
+ const left=eventTime.at-Date.now(),n=Math.max(0,Math.ceil(left/1000))
+ if(n!==prev){
+  prev=n;party=n===0
+  document.body.classList.toggle('party',party)
+  document.body.classList.toggle('days',n>=86400)
+  document.body.classList.toggle('finale',n<=10&&!party)
+  $('daybox').hidden=n<86400;$('clock').hidden=n<=10;$('last').hidden=n>10||party
+  if(party){$('title').textContent='Happy New Year!';$('zone').textContent='Aotearoa · New Zealand';document.title='Happy New Year '+eventTime.year+'!'}
+  else if(n<=10)$('last').textContent=n
+  else{
+   $('d').textContent=Math.floor(n/86400);$('h').textContent=pad(Math.floor(n/3600)%24)
+   $('m').textContent=pad(Math.floor(n/60)%60);$('s').textContent=pad(n%60)
+  }
+ }
+ clearTimeout(tick.timer)
+ if(!party)tick.timer=setTimeout(tick,Math.min(250,Math.max(5,left-(n-1)*1000+1)))
+}
+tick()
+const sky=$('sky'),ctx=sky.getContext('2d'),bg=document.createElement('canvas'),b=bg.getContext('2d')
+let w,h,pixel,bursts=[],next=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,lastFrame=0
+const rand=Math.random,colors=['#ffd886','#fff1bf','#ff99bc','#84dcff','#cfacff','#ffc165']
+function background(){
+ w=innerWidth;h=innerHeight;pixel=Math.min(devicePixelRatio||1,1.5,2300/w)
+ sky.width=bg.width=Math.round(w*pixel);sky.height=bg.height=Math.round(h*pixel)
+ b.setTransform(pixel,0,0,pixel,0,0)
+ const line=h*.87,unit=Math.min(w/1250,h/710),g=b.createLinearGradient(0,0,0,line)
+ ;[[0,'#030516'],[.52,'#0b1233'],[.84,'#252454'],[1,'#a05a75']].forEach(([a,c])=>g.addColorStop(a,c))
+ b.fillStyle=g;b.fillRect(0,0,w,line+1)
+ for(let i=0;i<Math.min(1400,w*h/1300);i++){
+  const x=rand()*w,y=rand()*line,r=rand()**5*1.3+.3
+  b.fillStyle='rgba(230,235,255,'+(.18+rand()*.65)+')';b.beginPath();b.arc(x,y,r,0,7);b.fill()
+  if(r>1.45){b.fillRect(x-4,y-.25,8,.5);b.fillRect(x-.25,y-4,.5,8)}
+ }
+ for(let layer=0;layer<3;layer++){
+  for(let x=0;x<w;){
+   const width=(8+rand()*28)*unit,height=unit*(7+rand()**1.6*(22+70*Math.exp(-(((x/w-.24)*7)**2))))*(1-layer*.23)
+   b.fillStyle=['#372743','#14142d','#070a19'][layer]
+   b.fillRect(x,line-height,width,height+1)
+   if(rand()<.42)b.fillRect(x+width*.28,line-height-4*unit,width*.5,5*unit)
+   for(let i=3;i<width/unit-1;i+=4)for(let j=4;j<height/unit;j+=5)if(rand()<.37){
+    b.fillStyle=rand()>.3?'#ffdc94aa':'#b3d8faaa';b.fillRect(x+i*unit,line-j*unit,1.8*unit,1.2*unit)
+   }
+   x+=width+rand()*unit
+  }
+ }
+ b.save();b.translate(w*.195,line);b.scale(unit,unit)
+ b.fillStyle='#0b0b21';b.beginPath();b.moveTo(-7,0);b.lineTo(-3,-108);b.lineTo(-12,-121);b.lineTo(-11,-128);b.lineTo(-5,-130);b.lineTo(-2,-146);b.lineTo(-1,-190);b.lineTo(1,-190);b.lineTo(2,-146);b.lineTo(5,-130);b.lineTo(11,-128);b.lineTo(12,-121);b.lineTo(3,-108);b.lineTo(7,0);b.fill()
+ for(const [y,size,c] of [[-189,2,'#ff7373'],[-151,5,'#ffcc81'],[-144,6,'#ffc47c'],[-127,22,'#ffe3a9'],[-123,24,'#ffc070'],[-119,19,'#ffeebf'],[-113,11,'#ffb487']]){
+  b.fillStyle=c;b.fillRect(-size/2,y,size,1.6)
+ }
+ b.fillStyle='#ef9c6477';b.fillRect(-1,-107,2,85);b.restore()
+ b.fillStyle='#070c20';b.fillRect(0,line,w,h-line)
+ for(let i=0;i<w*1.6;i++){
+  const x=rand()*w,v=rand()**2
+  b.fillStyle=(Math.sin(x*.09)>.1?'#ffd18a':'#93b8ff');b.globalAlpha=(1-v)*rand()*.55
+  b.fillRect(x,line+v*(h-line),rand()*11+2,.4+rand())
+ }
+ b.globalAlpha=1;bursts=[]
+ burst(.115,.245,0,1.14);burst(.865,.27,2,.91);burst(.755,.115,1,.55)
+ frame(performance.now(),true)
+}
+function burst(x=rand(),y=rand()*.66+.06,color=Math.floor(rand()*colors.length),size=.5+rand()*.7,age=.68){
+ const particles=Array.from({length:117},(_,i)=>{
+  const a=i*2.4,r=Math.sqrt(1-rand()**2)*(.86+rand()*.23)
+  return [Math.cos(a)*r,Math.sin(a)*r,rand()*.6+.74]
+ })
+ bursts.push({x:w*x,y:h*y,r:Math.min(w*.17,h*.27)*size,c:colors[color],particles,born:performance.now()-age*1000})
+}
+function frame(now,force=false){
+ if(!force&&(paused||now-lastFrame<32))return
+ lastFrame=now
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(bg,0,0)
+ ctx.setTransform(pixel,0,0,pixel,0,0);ctx.globalCompositeOperation='lighter'
+ if(now>=next&&!paused){
+  const left=rand()<.5
+  burst(party?rand():left?rand()*.24:1-rand()*.24,rand()*(party?.74:.56)+.06,undefined,undefined,0)
+  next=now+(party?175:740)+rand()*(party?130:420)
+ }
+ bursts=bursts.filter(o=>now-o.born<2600)
+ for(const o of bursts){
+  const t=Math.max(0,(now-o.born)/1000),f=1-Math.exp(-2.55*t),d=o.r*f
+  const glow=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r)
+  glow.addColorStop(0,o.c);glow.addColorStop(1,'transparent');ctx.globalAlpha=.23*Math.exp(-t*2.2);ctx.fillStyle=glow;ctx.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2)
+  ctx.strokeStyle=o.c;ctx.fillStyle='#ffedd1';ctx.lineWidth=Math.max(.7,o.r/170)
+  for(const [vx,vy,life] of o.particles){
+   const alpha=Math.min(1,Math.max(0,1.9-t/life))
+   if(!alpha)continue
+   const x=o.x+vx*d,y=o.y+vy*d+o.r*.12*t*t
+   ctx.globalAlpha=alpha*.58;ctx.beginPath();ctx.moveTo(x,y)
+   const tail=o.r*(f-(1-Math.exp(-2.55*Math.max(0,t-.18))))
+   ctx.lineTo(x-vx*tail,y-vy*tail-o.r*.039*t);ctx.stroke()
+   ctx.globalAlpha=alpha*(.6+rand()*.4);ctx.fillRect(x-.7,y-.7,1.65,1.65)
+  }
+ }
+}
+function loop(t){frame(t);requestAnimationFrame(loop)}
+background();requestAnimationFrame(loop);addEventListener('resize',background)
+function motion(){
+ const label=paused?'Play fireworks':'Pause fireworks'
+ $('motion').title=label;$('motion').setAttribute('aria-label',label)
+ $('playicon').setAttribute('d',paused?'M6 3v18l14-9z':'M6 4h4v16H6zm8 0h4v16h-4z')
+}
+motion();$('motion').onclick=()=>{paused=!paused;motion()}
+let lock
+async function wake(){
+ try{if(!document.hidden&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>{lock=null}}}catch{}
+}
+wake();document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();wake()}})
+$('full').hidden=!document.fullscreenEnabled
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}wake()}
+document.addEventListener('fullscreenchange',()=>{$('full').title=document.fullscreenElement?'Exit full screen':'Full screen';$('full').setAttribute('aria-label',$('full').title)})
+function show(){document.body.classList.remove('idle');clearTimeout(show.timer);show.timer=setTimeout(()=>document.body.classList.add('idle'),3400)}
+for(const type of ['pointermove','pointerdown','keydown'])addEventListener(type,show)
+addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.metaKey)$('full').click()})
+show()
+</script>
+</body>
+</html>
