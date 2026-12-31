@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a1c">
+<meta name="description" content="Count down to midnight in New Zealand with full-screen fireworks over Auckland Harbour.">
 <title>New Year Countdown · Aotearoa</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{background:linear-gradient(#040616,#101838 55%,#593766 82%,#081128);color:#fffbef;font-family:Arial,Helvetica,sans-serif;text-align:center;--u:min(1vw,1.82vh);--gold:#ffda92}
@@ -116,7 +117,7 @@ function background(){
    x+=width+rand()*unit
   }
  }
- b.save();b.translate(w*.195,line);b.scale(unit,unit)
+ b.save();b.translate(w*.115,line);b.scale(unit,unit)
  b.fillStyle='#0b0b21';b.beginPath();b.moveTo(-7,0);b.lineTo(-3,-108);b.lineTo(-12,-121);b.lineTo(-11,-128);b.lineTo(-5,-130);b.lineTo(-2,-146);b.lineTo(-1,-190);b.lineTo(1,-190);b.lineTo(2,-146);b.lineTo(5,-130);b.lineTo(11,-128);b.lineTo(12,-121);b.lineTo(3,-108);b.lineTo(7,0);b.fill()
  for(const [y,size,c] of [[-189,2,'#ff7373'],[-151,5,'#ffcc81'],[-144,6,'#ffc47c'],[-127,22,'#ffe3a9'],[-123,24,'#ffc070'],[-119,19,'#ffeebf'],[-113,11,'#ffb487']]){
   b.fillStyle=c;b.fillRect(-size/2,y,size,1.6)
