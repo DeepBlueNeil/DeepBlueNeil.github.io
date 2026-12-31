@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TileCraft Studio · viviers.kiwi</title>
+<meta name="theme-color" content="#181a1c">
+<meta name="description" content="Design patterned panels in millimetres and export closed SVG paths for cutting.">
+<link rel="preload" href="./tilecraft/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tilecraft/studio.css">
+</head>
+<body>
+<header>
+ <a class="brand" href="./index.html" title="Back to viviers.kiwi">
+  <svg viewBox="0 0 40 40" width="35" height="35" fill="currentColor" aria-hidden="true"><path id="blade" d="M19 1 9 11l10 7V1ZM8 12l-7 7h16Z"/><use href="#blade" transform="rotate(90 20 20)"/><use href="#blade" transform="rotate(180 20 20)"/><use href="#blade" transform="rotate(270 20 20)"/></svg>
+  <span>TileCraft <span>Studio</span></span>
+ </a>
+ <div class="actions">
+  <button id="undo" data-i="undo" title="Undo (Ctrl+Z)" disabled></button>
+  <button id="redo" data-i="redo" title="Redo (Ctrl+Shift+Z)" disabled></button>
+  <b></b>
+  <button id="theme" data-i="sun" title="Switch theme"></button>
+  <button id="info" data-i="help" title="How to use TileCraft"></button>
+  <b></b>
+  <button id="copy" data-i="copy" title="Copy SVG">Copy SVG</button>
+  <button class="primary" id="export" data-i="download" disabled>Export SVG</button>
+ </div>
+</header>
+<main>
+ <aside id="library">
+  <div class="libHead">
+   <div class="row"><h2>Pattern library</h2><span id="count">32</span></div>
+   <div class="search"><i data-i="search"></i><input type="search" id="search" placeholder="Search patterns" aria-label="Search patterns"><button id="faveOnly" data-i="heart" title="Show favourites" aria-pressed="false"></button></div>
+   <div class="categories" id="categories"></div>
+  </div>
+  <div class="scroll" id="collection"><div id="cards"></div><p id="empty" hidden>No matching patterns. <button id="clearSearch">Show all</button></p></div>
+ </aside>
+ <section id="workspace" aria-label="Tile preview">
+  <div class="bar">
+   <div class="switch" id="view"><button data-view="material" data-i="cube">Material</button><button data-view="laser" data-i="path">Cut lines</button></div>
+   <button id="shuffle" data-i="shuffle" title="Choose a random pattern and rotation">Shuffle</button>
+  </div>
+  <div id="plane">
+   <div id="piece">
+    <div id="across" class="measure"></div><div id="down" class="measure"></div>
+    <svg id="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Patterned tile"></svg>
+   </div>
+  </div>
+  <div id="message" role="status" hidden></div>
+  <div class="zoom">
+   <button id="minus" data-i="minus" title="Zoom out"></button><button id="percent" title="Reset view">100%</button><button id="plus" data-i="plus" title="Zoom in"></button><b></b><button id="fit" data-i="fit" title="Fit tile to view"></button>
+  </div>
+ </section>
+ <aside id="settings" class="scroll">
+  <section>
+   <div class="row head"><h2>Tile shape</h2><span class="quiet" id="shapeName"></span></div>
+   <div id="shapes"></div>
+   <div class="dims">
+    <label>Width<span class="field"><input type="number" id="width" min="60" max="400" step="0.1" inputmode="decimal">mm</span></label>
+    <button id="lock" data-i="unlock" aria-pressed="false" title="Lock aspect ratio"></button>
+    <label>Height<span class="field"><input type="number" id="height" min="60" max="400" step="0.1" inputmode="decimal">mm</span></label>
+   </div>
+   <div id="tileControls"></div>
+  </section>
+  <section>
+   <div class="row head"><h2>Pattern settings</h2><button id="reset" data-i="reset" title="Reset tile and pattern settings">Reset</button></div>
+   <div id="patternControls"></div>
+   <div class="row" id="seedWrap"><label for="seed">Seed</label><div class="row"><button id="reroll" data-i="dice" title="New random seed"></button><span class="field"><input type="number" id="seed" min="1" max="999"></span></div></div>
+  </section>
+  <section id="surface">
+   <div class="row head"><h2 id="materialLabel">Material</h2><span class="quiet" id="materialName"></span></div>
+   <div class="swatches" id="swatches"></div>
+  </section>
+ </aside>
+ <nav><button data-pane="library" data-i="grid">Patterns</button><button data-pane="settings" data-i="sliders">Settings</button></nav>
+</main>
+<footer>
+ <span id="status" role="status">Preparing tile…</span>
+ <div class="stats"><span data-i="measure" id="dimensions"></span><span data-i="grid" id="holes"></span><span id="openArea"></span><span data-i="path" id="length"></span></div>
+ <a href="./index.html" data-i="back">viviers.kiwi</a>
+</footer>
+<dialog id="output" aria-labelledby="outTitle">
+ <div class="row"><h2 id="outTitle">Export SVG</h2><button data-i="close" title="Close" data-close></button></div>
+ <div class="summary"><div id="mini"></div><div><strong id="fileTitle"></strong><p id="details"></p></div></div>
+ <div class="switch"><button data-format="stroke" data-i="path">Cut lines</button><button data-format="mask" data-i="fill">Solid fill</button></div>
+ <div id="inks"></div>
+ <p id="fileNote"></p>
+ <div class="row bottom"><button id="copyOut" data-i="copy">Copy SVG</button><button class="primary" id="download" data-i="download">Download SVG</button></div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+ <div class="row"><h2 id="helpTitle">Working with TileCraft</h2><button data-i="close" title="Close" data-close></button></div>
+ <h3>Design the panel</h3><p>Pick a pattern and a shape. Enter the finished size in millimetres. The frame is the solid rim. Pattern scale changes the motif size, and bridge width sets a target gap between neighbouring openings. Very wide bridges can close small details.</p>
+ <h3>Inspect the cut</h3><p>Switch to Cut lines to see the actual paths. Scroll to zoom, drag the design to pan and use Fit to centre it. Open area measures how much of the tile will be removed. Cut length includes the outer edge.</p>
+ <h3>Export at actual size</h3><p>Choose Cut lines for closed outlines, or Solid fill for a single compound path with holes. Check the imported dimensions and cut the inside paths first. The file has no kerf compensation. Check thin bridges and test on scrap before cutting the full sheet.</p>
+ <p>The material colours and grain are preview effects. This browser remembers your design and favourites on this device. Undo with Ctrl or ⌘ Z.</p>
+ <a href="./tilecraft/licenses.txt">Software and font licences</a>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script defer src="./tilecraft/studio.js"></script>
+</body>
+</html>
