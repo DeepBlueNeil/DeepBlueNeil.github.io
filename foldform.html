@@ -47,6 +47,9 @@ input[type=range]::-moz-range-thumb{height:15px;width:15px;border:0;border-radiu
 #reduced{color:#bda5fc}
 .method{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 #method{height:34px;width:60%;min-width:114px;padding:0 6px;color:#e4ddf9}
+#shellHint,#shellInfo{font-size:.79rem;color:#d2c2ff;margin:0 0 12px;line-height:1.35}
+#shellHint{width:100%;height:32px;justify-content:space-between;background:#292539;border:1px solid #4c4162;padding:0 10px}
+#shellHint:hover{background:#473667}
 #fineFaces{font-size:.78rem;line-height:1.4;margin:10px 0 0;color:#e7c797}
 @media(max-width:760px){#method{width:100%}.method{margin-bottom:10px}}
 .select{position:relative;margin:9px 0 20px}
@@ -164,7 +167,7 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
 </head>
 <body>
 <header>
- <a href="./index.html" class="brand" title="Back to DeepBlueNeil projects"><svg width="37" height="37" viewBox="0 0 40 40" fill="none"><path fill="#beaaff" d="M1 8 18 14 38 3 27 28 20 23 13 36 10 19Z"/><path fill="#9068f6" d="m10 19 28-16-21 20-4 13Z"/><path fill="#7651cd" d="m13 36 4-13 5-2Z"/><path fill="#d8cafa" d="M17 23 38 3 27 28Z"/><path fill="#a282fb" d="M10 19 1 8 18 14Z"/></svg>Foldform</a>
+ <a href="./index.html" class="brand" title="Back to viviers.kiwi"><svg width="37" height="37" viewBox="0 0 40 40" fill="none"><path fill="#beaaff" d="M1 8 18 14 38 3 27 28 20 23 13 36 10 19Z"/><path fill="#9068f6" d="m10 19 28-16-21 20-4 13Z"/><path fill="#7651cd" d="m13 36 4-13 5-2Z"/><path fill="#d8cafa" d="M17 23 38 3 27 28Z"/><path fill="#a282fb" d="M10 19 1 8 18 14Z"/></svg>Foldform</a>
  <div class="file"><i data-icon="file"></i><span id="filename">Bunny.stl</span><span id="sample">Sample</span></div>
  <div class="actions">
   <button id="guide" class="flat" title="Papercraft guide"><i data-icon="help"></i><span>Guide</span></button>
@@ -179,7 +182,9 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
 <div class="controls">
 <section>
  <h2><i data-icon="mesh"></i>Simplification</h2>
- <div class="method"><label for="method">Method</label><select id="method"><option value="paper">Papercraft</option><option value="detail">Keep detail</option></select></div>
+ <div class="method"><label for="method">Method</label><select id="method"><option value="feature">Preserve edges</option><option value="shell" id="shellOption" hidden disabled>Outer shell</option><option value="paper">Papercraft</option><option value="detail">Keep detail</option></select></div>
+ <button id="shellHint" hidden>Try outer shell <span>→</span></button>
+ <p id="shellInfo" hidden>Inner lining omitted. Check the open rim in preview.</p>
  <div class="row"><label for="target">Target faces</label><input type="number" id="target" min="4" max="320" value="240" step="1"></div>
  <input type="range" id="range" min="4" max="320" value="240" aria-label="Target face count">
  <div class="row sub"><span id="original">320 original</span><span id="reduced">25% reduction</span></div>
@@ -213,7 +218,7 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
  </div>
 </div>
 <div id="pattern" class="pane">
- <div class="paneTitle"><h1><i data-icon="net"></i>2D Pattern</h1><div class="tools"><button class="expand" title="Expand pattern view" aria-label="Expand pattern view"><i data-icon="expand"></i></button></div></div>
+ <div class="paneTitle"><h1><i data-icon="net"></i><span id="patternTitle">2D Pattern</span></h1><div class="tools"><button class="expand" title="Expand pattern view" aria-label="Expand pattern view"><i data-icon="expand"></i></button></div></div>
  <div id="paperArea"><div id="sheet"></div></div>
  <div class="legend"><span><b></b>Cut</span><span><b></b>Mountain</span><span><b></b>Valley</span></div>
  <div class="paperBottom"><div class="dock pager">
@@ -247,11 +252,11 @@ a.brand{color:inherit;text-decoration:none}a.brand:hover{color:#c9b7ff}
 </template>
 <template id="instructions">
 <p>Start with the bunny or drop a binary or ASCII STL anywhere in the window. A closed, watertight mesh works best. Your file stays in this browser.</p>
-<h3>1. Simplify and unfold</h3><p><strong>Papercraft</strong> favours evenly sized triangles and softens small bumps on curved surfaces. <strong>Keep detail</strong> gives more weight to ridges and fine features. Both follow connected edges to protect openings. Fewer triangles make larger, easier folds. The actual count can vary to preserve the surface. Use <strong>Preview simplification</strong> to compare the working mesh and the reduced model without changing your paper pattern. Adjust the target and choose <strong>Update preview</strong> to try again. Set the finished height in millimetres, then choose <strong>Unfold model</strong>. STL files are treated as Z-up. Large models start scaled down to 150 mm along their longest axis.</p>
+<h3>1. Simplify and unfold</h3><p><strong>Preserve edges</strong> keeps more triangles along ridges, openings and corners. It can rebuild a seam where two surfaces meet back to back. <strong>Outer shell</strong> is available when Foldform detects a large inner lining. It removes that lining to concentrate detail on the outside. This leaves an open rim and may change hidden details. Compare both sides of the model before unfolding. Both methods leave joins under 2° unmarked so you can curve the paper gently.</p><p><strong>Papercraft</strong> favours evenly sized triangles and softens small bumps on curved surfaces. <strong>Keep detail</strong> gives more weight to ridges and fine features. Both follow connected edges to protect openings. Fewer triangles make larger, easier folds. The actual count can vary to preserve the surface. Use <strong>Preview simplification</strong> to compare the original mesh and the reduced model without changing your paper pattern. Adjust the target and choose <strong>Update preview</strong> to try again. Set the finished height in millimetres, then choose <strong>Unfold model</strong>. STL files are treated as Z-up. Large models start scaled down to 150 mm along their longest axis.</p>
 <h3>2. Inspect the pieces</h3><p>Drag to rotate the model. Scroll to zoom either view and drag the paper to pan. Click a piece in either view to highlight it in both. Click empty space to clear. Use the corner buttons to expand a view.</p>
 <h3>3. Print and assemble</h3><p>Export the PDF and print at <strong>actual size (100%)</strong> on the selected paper. Check the 20 mm scale mark. Cut solid outlines, score dashed lines and fold with the printed side facing out. Mountain folds point towards you and valley folds away. Fold the tabs inward and glue equal numbers together. For missing tabs, use a strip of paper behind the seam.</p>
 <h3>4. Cut with a ScanNCut</h3><p>Choose <strong>Export SVG</strong> for a single SVG or choose <strong>All pages</strong> for a ZIP with the assembly PDF. Unzip before importing. The CUT files contain full-size outlines. Tick <strong>Perforate folds</strong> to add short cuts down the fold lines, including tab folds. Each end keeps a 5 mm bridge or more. Folds shorter than 11 mm and crowded areas stay uncut. The 50 mm test square uses the same spacing. Test on scrap before cutting the whole model. Optional DRAW files contain solid fold guides for a pen. If the import software centres files independently, align them before using a pen or use the PDF to score by hand.</p>
-<p>Import limit of 30 MB and 500,000 triangles. Large files use a reduced base mesh for comparison. The target is capped at 2,000 faces. A model with inner walls still includes them in the pattern. Check thin parts and fine details before printing.</p>
+<p>Import limit of 30 MB and 500,000 triangles. Above 90,000 triangles Foldform first builds a lighter working mesh. Preview still shows the original for comparison. The target is capped at 4,000 faces. Higher counts take longer and can produce very small pieces. Check thin parts and fine details before printing.</p>
 <button id="restore"><i data-icon="cube"></i>Load sample bunny</button>
 </template>
 <script id="workerSource" type="text/plain">
@@ -362,16 +367,129 @@ function readSTL(buffer){
  }
  ids.clear();seen.clear()
  if(!f.length)throw Error('The STL contains no usable faces.')
- let mesh=orient({v,f})
- if(f.length>24000)mesh=simplify(mesh,24000,'base')
- if(mesh.f.length>30000)throw Error('Too many disconnected or damaged faces. Repair the STL before reducing it.')
- return {...mesh,count:f.length,original:size}
+ const source=orient({v,f})
+ let mesh=source
+ if(f.length>90000)mesh=simplify(mesh,24000,'base')
+ if(mesh.f.length>90000)throw Error('Too many disconnected or damaged faces. Repair the STL before reducing it.')
+ const layers=mesh.f.length>800?shellOf(mesh):null
+ return {...mesh,source,layers,count:f.length,original:size}
 }
+// Find a continuous inner lining by flooding from face to face across gentle
+// bends. Only remove a dominant inward-facing patch with a substantial rim.
+function shellOf(src){
+ const {v,f}=src,ns=f.map(t=>unit(norm(v,t))),edges=edgesOf(f),links=f.map(()=>[])
+ for(const e of edges.values())if(e.length===2){
+  const [a,b]=e
+  if(a.a===b.b&&dot(ns[a.i],ns[b.i])>.67){
+   links[a.i].push(b.i);links[b.i].push(a.i)
+  }
+ }
+ const {center}=bounds(v),seen=new Uint8Array(f.length),parts=[]
+ let total=0
+ for(let i=0;i<f.length;i++)if(!seen[i]){
+  const ids=[i];seen[i]=1
+  let area=0,facing=0
+  for(const k of ids){
+   const t=f[k],p=sub(v[t[0]],center),w=lengthOf(norm(v,t))
+   area+=w;facing+=w*dot(ns[k],unit(p))
+   for(const j of links[k])if(!seen[j]){seen[j]=1;ids.push(j)}
+  }
+  total+=area;parts.push({area,ids,score:facing/area})
+ }
+ const lining=parts.sort((a,b)=>b.area-a.area).find(p=>p.score<-.48&&p.area>total*.12&&p.area<total*.55)
+ if(!lining||!parts.some(p=>p.score>.4&&p.area>total*.12))return null
+ const omit=new Set(lining.ids)
+ let seam=0
+ for(const e of edges.values())if(e.length===2&&omit.has(e[0].i)!==omit.has(e[1].i))seam++
+ if(seam<3)return null
+ const repaired=separateContact(v,f,ns,edges,parts)
+ const keep=new Set(lining.ids.map(i=>f[i]))
+ return {outside:{...compact(v,(repaired||f).filter(t=>!keep.has(t))),contact:!!repaired},
+  repaired:repaired?{...compact(v,repaired),contact:true}:null,removed:keep.size}
+}
+// A contact seam can have four faces along it, two of them buried back
+// to back. Only repair an unambiguous, continuous strip on a closed input.
+// Reject ambiguous boundaries and large holes instead of capping openings.
+function separateContact(v,f,ns,edges,parts){
+ const seams=[],labels=new Int32Array(f.length),votes=new Map()
+ for(const e of edges.values()){
+  if(e.length===4)seams.push(e)
+  else if(e.length!==2)return null
+ }
+ if(seams.length<6)return null
+ parts.forEach(({ids},k)=>{for(const i of ids)labels[i]=k})
+ for(const e of seams){
+  const pairs=new Set()
+  for(const a of e)for(const b of e){
+   const i=labels[a.i],j=labels[b.i]
+   if(i>=j||a.a!==b.b||dot(ns[a.i],ns[b.i])>-.90)continue
+   pairs.add(i+'_'+j)
+  }
+  for(const key of pairs)votes.set(key,(votes.get(key)||0)+1)
+ }
+ const matches=[...votes].filter(([_,n])=>n>=seams.length*.92)
+ if(matches.length!==1)return null
+ const [A,B]=matches[0][0].split('_').map(Number)
+ const buried=new Set([...parts[A].ids,...parts[B].ids])
+ if(seams.some(e=>e.filter(x=>buried.has(x.i)).length!==2))return null
+ // Discard isolated slivers that have no remaining connected edges.
+ const left=f.filter((_,i)=>!buried.has(i))
+ const adj=left.map(()=>[])
+ for(const e of edgesOf(left).values())if(e.length===2){
+  const [a,b]=e;adj[a.i].push(b.i);adj[b.i].push(a.i)
+ }
+ const seen=new Uint8Array(left.length)
+ for(let i=0;i<left.length;i++)if(!seen[i]){
+  const ids=[i];seen[i]=1
+  for(const k of ids)for(const j of adj[k])if(!seen[j]){seen[j]=1;ids.push(j)}
+  if(ids.length<=4&&ids.some(k=>adj[k].length<3))for(const k of ids)left[k]=null
+ }
+ const faces=left.filter(Boolean),remain=edgesOf(faces),next=new Map()
+ for(const e of remain.values()){
+  const [a,b]=e
+  if(!b){
+   if(next.has(a.b))return null
+   next.set(a.b,a.a)
+  }else if(a.a!==b.b||e.length!==2)return null
+ }
+ while(next.size){
+  const start=next.keys().next().value,ring=[]
+  let id=start
+  do{
+   if(!next.has(id)||ring.length>=240)return null
+   ring.push(id);const j=next.get(id);next.delete(id);id=j
+  }while(id!==start)
+  // Minimise new chord lengths across the strip in 3D. Long curved
+  // seams need a sequence of short spans rather than a planar fan.
+  const n=ring.length,cost=new Float64Array(n*n),pick=new Int32Array(n*n)
+  if(n<3)return null
+  for(let gap=2;gap<n;gap++)for(let i=0;i+gap<n;i++){
+   const j=i+gap,key=i*n+j,a=ring[i],b=ring[j]
+   cost[key]=Infinity
+   if(gap<n-1&&remain.has(edgeKey(a,b)))continue
+   const span=lengthOf(sub(v[a],v[b]))
+   for(let k=i+1;k<j;k++){
+    const score=cost[i*n+k]+cost[k*n+j]+span
+    if(score>=cost[key]||lengthOf(norm(v,[a,ring[k],b]))<1e-9)continue
+    cost[key]=score;pick[key]=k
+   }
+  }
+  if(!Number.isFinite(cost[n-1]))return null
+  function fill(i,j){
+   if(j<=i+1)return
+   const k=pick[i*n+j]
+   faces.push([ring[i],ring[k],ring[j]]);fill(i,k);fill(k,j)
+  }
+  fill(0,n-1)
+ }
+ return faces
+}
+
 // Guard the final reduction against intersections between nearby surfaces,
 // including opposite walls of a hollow print. A box tree avoids testing the
 // entire mesh every time an edge moves. Refit only the affected leaves.
-function surfaceGuard(v,f){
- const leaves=[],centres=f.map(t=>t.map((_,k)=>v[t[0]][k]+v[t[1]][k]+v[t[2]][k]))
+function surfaceGuard(v,f,active=f.map((_,i)=>i)){
+ const leaves=[],centres=f.map(t=>t&&t.map((_,k)=>v[t[0]][k]+v[t[1]][k]+v[t[2]][k]))
  function fit(node){
   const {l,r,id}=node
   if(l){
@@ -400,7 +518,7 @@ function surfaceGuard(v,f){
   fit(node)
   return node
  }
- const root=build(f.map((_,i)=>i),null,0)
+ const root=build(active.slice(),null,0)
  function side(a,b,c,d){
   const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2]
   const u=c[0]-a[0],w=c[1]-a[1],h=c[2]-a[2]
@@ -436,7 +554,8 @@ function simplify(mesh,target,mode='paper'){
  const v=mesh.v.slice(),f=mesh.f.map(t=>t.slice()),n=v.length
  let count=f.length
  if(target>=count)return compact(v,f)
- const paper=mode==='paper',base=mode==='base'
+ const paper=mode==='paper',base=mode==='base',feature=mode==='feature'
+ const mass=new Float64Array(n)
  const adj=v.map(()=>new Set()),q=new Float64Array(n*10)
  const rim=new Uint8Array(n),locked=new Uint8Array(n)
  const normals=[],weights=new Float64Array(count)
@@ -451,9 +570,11 @@ function simplify(mesh,target,mode='paper'){
   const t=f[i],normal=norm(v,t),area=lengthOf(normal),u=mul(normal,1/area)
   normals.push(u);weights[i]=area;totalArea+=area
   const d=-dot(u,v[t[0]])
-  for(const a of t){adj[a].add(i);plane(a,u[0],u[1],u[2],d,area)}
+  // Partial area weighting keeps small bevels relevant on mixed-resolution STLs.
+  const weight=feature?Math.sqrt(area):area
+  for(const a of t){adj[a].add(i);mass[a]+=weight;plane(a,u[0],u[1],u[2],d,weight)}
  }
- const average=totalArea/count
+ const average=feature?Math.sqrt(totalArea/count):totalArea/count
  // Add planes perpendicular to open edges and strongly bent ridges. Collapses
  // along a rim remain cheap, while motion across it becomes expensive.
  for(let i=0;i<count;i++)for(let j=0;j<3;j++){
@@ -467,9 +588,18 @@ function simplify(mesh,target,mode='paper'){
   if(other!==-1){
    if(other<i)continue
    if(f[other][(f[other].indexOf(a)+1)%3]===b)locked[a]=locked[b]=1
-   if(dot(normals[i],normals[other])>.65)continue
+   if(dot(normals[i],normals[other])>(feature ? .96 : .65))continue
   }else{rim[a]++;rim[b]++}
   const along=sub(v[b],v[a]),h=unit(cross(along,normals[i]))
+  // Penalise distance to the crease line in BOTH perpendicular directions.
+  // Sliding along a straight ridge costs little, rounding a corner costs more.
+  if(feature){
+   const turn=other<0?2:1-dot(normals[i],normals[other])
+   const weight=Math.min(lengthOf(along),average*3)*(other<0?24:Math.min(4,6*(turn-.04)))
+   const g=unit(cross(along,h))
+   for(const id of [a,b])for(const axis of [h,g])plane(id,...axis,-dot(axis,v[a]),weight)
+   continue
+  }
   const w=Math.max(average*.1,weights[i])*(other<0?60:paper?1.5:6)
   const d=-dot(h,v[a])
   for(const id of [a,b])plane(id,h[0],h[1],h[2],d,w)
@@ -483,7 +613,7 @@ function simplify(mesh,target,mode='paper'){
    E=q[i++]+q[j++],F=q[i++]+q[j++],G=q[i++]+q[j++],H=q[i++]+q[j++],I=q[i++]+q[j++],J=q[i]+q[j]
   const u=v[a],w=v[b],x=(u[0]+w[0])/2,y=(u[1]+w[1])/2,z=(u[2]+w[2])/2
   const dist=(x-u[0])**2+(y-u[1])**2+(z-u[2])**2
-  const reg=(A+E+H)*(paper ? .016 : .001)+average*(paper ? .08 : base ? .004 : .002)
+  const reg=feature?(mass[a]+mass[b])*.00024+average*.001:(A+E+H)*(paper ? .016 : .001)+average*(paper ? .08 : base ? .004 : .002)
   const l=A+reg,m=E+reg,r=H+reg
   const p=m*r-F*F,s=C*F-B*r,t=B*F-C*m,h=B*C-l*F
   const det=l*p+B*s+C*t
@@ -521,7 +651,7 @@ function simplify(mesh,target,mode='paper'){
   }
   return true
  }
- const guard=base?null:surfaceGuard(v,f)
+ let guard=null
  const mark=new Int32Array(n),used=new Uint8Array(n)
  let stamp=0
  function collapse(a,b,floor){
@@ -554,7 +684,7 @@ function simplify(mesh,target,mode='paper'){
     return false
    }
   }
-  used[a]=used[b]=1;rim[a]|=rim[b]
+  used[a]=used[b]=1;rim[a]|=rim[b];mass[a]+=mass[b]
   for(let j=0;j<10;j++)q[a*10+j]+=q[b*10+j]
   for(const i of adj[b]){
    const t=f[i]
@@ -571,8 +701,9 @@ function simplify(mesh,target,mode='paper'){
  const bits=new Float32Array(1),key=new Uint32Array(bits.buffer)
  // Three corners per face at the 500,000-face import limit fit in 21 bits.
  const stride=2**21,order=new Float64Array(3*f.length)
- let rounds=0,active=f.map((_,i)=>i),floor=paper ? .40 : base ? .18 : .20
+ let rounds=0,active=f.map((_,i)=>i),floor=feature ? .32 : paper ? .40 : base ? .18 : .20
  while(count>target&&rounds++<96){
+  if(!base&&!guard&&count<=(feature&&mesh.contact?11000:30000))guard=surfaceGuard(v,f,active)
   let size=0
   used.fill(0)
   for(const i of active)for(let j=0;j<3;j++){
@@ -583,7 +714,7 @@ function simplify(mesh,target,mode='paper'){
   }
   order.subarray(0,size).sort()
   const before=count
-  for(let k=0;k<size&&count>target&&count>before*.72;k++){
+  for(let k=0;k<size&&count>target&&count>before*(feature ? .84 : .72);k++){
    const c=order[k]%stride,t=f[Math.floor(c/3)]
    if(!t)continue
    const a=t[c%3],b=t[(c+1)%3]
@@ -779,7 +910,8 @@ function buildNet(mesh,opts,angleWeight){
   matched.add(id)
   let [p,q]=line(a),[u,w]=line(b)
   if(joins.has(id)||(group(a)===group(b)&&lengthOf(sub(p,w))<1e-5&&lengthOf(sub(q,u))<1e-5)){
-   if(cos<.999999){
+   // Shallow joins on a detailed curved panel can be eased by hand.
+   if(cos<(['feature','shell'].includes(opts.mode)?Math.cos(2*Math.PI/180):.999999)){
     let side=dot(normals[a.i],sub(v[f[b.i][(b.j+2)%3]],v[a.a]))
     group(a).folds.push({p:[p,q],type:side>0?'valley':'mountain'})
    }
@@ -860,22 +992,26 @@ onmessage=({data})=>{
   let src=buf?readSTL(buf):sample?orient(sample):original
   if(buf||sample){
    let count=src.count||src.f.length
-   target=Math.min(src.f.length,320,Math.max(Math.min(16,count),Math.round(count*.75)))
+   if(mode==='shell')opts.mode=mode='feature'
+   target=Math.min(src.f.length,buf&&mode==='feature'?Math.min(1600,Math.max(320,Math.round(Math.sqrt(count)*7))):320,Math.max(Math.min(16,count),Math.round(count*.75)))
    if(buf){
     const size=src.original
     opts.dimension=Math.max(1,Math.round((size[2]||Math.max(...size))*Math.min(1,150/Math.max(...size))*10)/10)
    }
   }
-  let mesh=src===original&&lastTarget===target&&lastMode===mode?last:simplify(src,target,mode)
+  const model=mode==='shell'?src.layers?.outside:(mode==='feature'&&src.layers?.repaired)||src
+  if(!model)throw Error('No separate lining found. Select Preserve edges instead.')
+  let mesh=src===original&&lastTarget===target&&lastMode===mode?last:simplify(model,target,mode==='shell'?'feature':mode)
+  const repaired=!!src.layers?.repaired&&(mode==='feature'||mode==='shell')
   if(mesh.f.length>4500)throw Error('Too many disconnected or complex faces. Try a cleaner, closed STL.')
   if(data.preview){
    last=mesh;lastTarget=target;lastMode=mode
-   postMessage({preview:true,mesh,target,mode,base:{v:src.v,f:src.f}})
+   postMessage({preview:true,mesh,target,mode,repaired,base:data.hasSource?null:src.source||{v:src.v,f:src.f}})
    return
   }
   let net=unfold(mesh,opts)
   original=src;last=mesh;lastTarget=target;lastMode=mode
-  postMessage({mesh,net,opts,target,count:src.count||src.f.length,available:src.f.length})
+  postMessage({mesh,net,opts,target,repaired,hasShell:!!src.layers,removed:src.layers?.removed,count:src.count||src.f.length,available:src.f.length})
  }catch(e){postMessage({error:e.message})}
 }
 
@@ -895,7 +1031,8 @@ function bounds(v){
 </script>
 <script>
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d')
-let previewData=null,showBase=false,result,page=0,selected=-1,wire=false,azimuth=.62,elevation=.185,zoom=1,hits=[]
+let sourceMesh=null,previewData=null,showBase=false,result,page=0,selected=-1,wire=false,azimuth=.62,elevation=.185,zoom=1,hits=[]
+const surface=document.createElement('canvas'),painter=surface.getContext('2d')
 function draw(){
  if(!result||!canvas.clientWidth)return
  const W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2)
@@ -903,10 +1040,11 @@ function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0)
  const {net}=result
  const {v,f}=previewData?(showBase?previewData.base:previewData.mesh):result.mesh
- const b=bounds(v),c=Math.cos(azimuth),s=Math.sin(azimuth),u=Math.cos(elevation),t=Math.sin(elevation)
+ const reference=previewData?previewData.base.v:v
+ const b=bounds(reference),c=Math.cos(azimuth),s=Math.sin(azimuth),u=Math.cos(elevation),t=Math.sin(elevation)
  const right=[c,-s,0],up=[t*s,t*c,u],front=[-u*s,-u*c,t]
  const rot=p=>[dot(p,right),-dot(p,up),dot(p,front)]
- let corners=v.map(p=>rot(sub(p,b.center))),bb=bounds(corners)
+ let corners=v.map(p=>rot(sub(p,b.center))),bb=bounds(reference===v?corners:reference.map(p=>rot(sub(p,b.center))))
  const scale=Math.min(W*.81/(bb.size[0]||1),(previewData?Math.min(H*.69,Math.max(120,H-200)):H*.69)/(bb.size[1]||1))*zoom
  const project=p=>[(p[0]-bb.center[0])*scale+W/2,(p[1]-bb.center[1])*scale+(previewData?Math.max(H*.482,Math.min(H*.53,H*.5+10)):H*.482),p[2]]
  let q=corners.map(project)
@@ -928,25 +1066,51 @@ function draw(){
   gradient.addColorStop(0,'#070614de');gradient.addColorStop(.56,'#0c0b1966');gradient.addColorStop(1,'#0c0b1900')
   ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore()
  }
- hits=[]
- let tris=f.map((a,i)=>{
-  let n=rot(unit(norm(v,a))),p=a.map(j=>q[j])
-  if(n[2]<0){if(!net.open&&!net.bad)return null;n=mul(n,-1)}
-  const light=dot(n,[-.44,-.79,.43]),fill=dot(n,[.78,-.32,-.53])
-  const shade=Math.min(1,Math.max(0,.32+.56*light+.13*Math.max(0,fill)+.1*n[2]+.065*(-n[1])))
-  const palette=[[59,44,108],[108,82,177],[161,130,229],[197,174,255],[232,221,255]]
-  const index=Math.min(3,Math.floor(shade*4)),col=palette[index].map((x,i)=>Math.round(x+(palette[index+1][i]-x)*(shade*4-index)))
-  const active=net.which[i]===selected
-  let color=active?[117+shade*110,177+shade*70,200+shade*55]:selected<0?col:col.map(c=>c*.59)
-  return {p,i,color:'rgb('+color.join(',')+')',z:p.reduce((r,p)=>r+p[2],0)}
- }).filter(Boolean).sort((a,b)=>a.z-b.z)
- for(let {p,i,color} of tris){
-  const path=new Path2D()
-  for(let a of p)path.lineTo(a[0],a[1])
-  path.closePath();ctx.fillStyle=color;ctx.fill(path)
-  ctx.strokeStyle=wire?'rgba(35,25,63,.8)':color;ctx.lineWidth=wire?1.1:.75;ctx.lineJoin='round';ctx.stroke(path)
-  if(!previewData)hits.push({path,i})
+ // Interpolate depth at the pixel, so a triangle from the opposite wall
+ // cannot cover a nearer surface simply because its centre is closer.
+ const ratio=Math.min(2,Math.sqrt(2600000/(W*H)))
+ const width=surface.width=Math.ceil(W*ratio),height=surface.height=Math.ceil(H*ratio)
+ const buffer=painter.createImageData(width,height),pixels=buffer.data
+ const depth=new Float32Array(width*height).fill(-Infinity)
+ hits=previewData?null:new Int32Array(depth.length).fill(-1)
+ const palette=[[59,44,108],[108,82,177],[161,130,229],[197,174,255],[232,221,255]]
+ for(let i=0;i<f.length;i++){
+  const face=f[i],a=q[face[0]],b=q[face[1]],d=q[face[2]]
+  const x=a[0]*ratio,y=a[1]*ratio,B=(b[0]-a[0])*ratio,C=(b[1]-a[1])*ratio,
+   D=(d[0]-a[0])*ratio,E=(d[1]-a[1])*ratio,det=B*E-C*D
+  if(Math.abs(det)<1e-8)continue
+  const x0=Math.max(0,Math.floor(x+Math.min(0,B,D))),x1=Math.min(width,Math.ceil(x+Math.max(0,B,D)))
+  const y0=Math.max(0,Math.floor(y+Math.min(0,C,E))),y1=Math.min(height,Math.ceil(y+Math.max(0,C,E)))
+  if(x1<=x0||y1<=y0)continue
+  const bz=b[2]-a[2],dz=d[2]-a[2]
+  let nx=C*dz-E*bz,ny=D*bz-B*dz,nz=det/ratio
+  const inv=(nz<0?-1:1)/Math.hypot(nx,ny,nz)
+  nx*=inv;ny*=inv;nz*=inv
+  const light=-.44*nx-.79*ny+.43*nz,fill=.78*nx-.32*ny-.53*nz
+  const shade=Math.min(1,Math.max(0,.32+.56*light+.13*Math.max(0,fill)+.1*nz-.065*ny))
+  const idx=Math.min(3,Math.floor(shade*4)),mix=shade*4-idx
+  const factor=selected<0?1:.59
+  const active=!previewData&&selected>=0&&net.which[i]===selected
+  const rgb=active?[117+shade*110,177+shade*70,200+shade*55]:palette[idx].map((p,j)=>(p+(palette[idx+1][j]-p)*mix)*factor)
+  const U=E/det,V=-D/det,S=-C/det,T=B/det
+  const edge=wire ? .54*ratio/Math.abs(det):0
+  const e0=edge*Math.hypot(D,E),e1=edge*Math.hypot(B,C),e2=edge*Math.hypot(B-D,C-E)
+  for(let py=y0;py<y1;py++){
+   const dy=py+.5-y
+   let u=U*(x0+.5-x)+V*dy,v=S*(x0+.5-x)+T*dy
+   for(let px=x0,at=py*width+x0;px<x1;px++,at++,u+=U,v+=S){
+    if(u< -1e-7||v< -1e-7||u+v>1.0000001)continue
+    const z=a[2]+u*bz+v*dz
+    if(z<=depth[at])continue
+    depth[at]=z
+    if(hits)hits[at]=i
+    const k=at*4,line=wire&&(u<e0||v<e1||1-u-v<e2)
+    pixels[k]=line?42:rgb[0];pixels[k+1]=line?32:rgb[1];pixels[k+2]=line?71:rgb[2];pixels[k+3]=255
+   }
+  }
  }
+ painter.putImageData(buffer,0,0)
+ ctx.drawImage(surface,0,0,W,H)
  const ac=$('axes').getContext('2d')
  ac.setTransform(2,0,0,2,78,78);ac.clearRect(-39,-39,78,78);ac.font='bold 11px Arial';ac.textAlign='center';ac.textBaseline='middle'
  ;[[1,0,0],[0,1,0],[0,0,1]].forEach((a,i)=>{
@@ -978,8 +1142,9 @@ handleDrag(canvas,(x,y)=>{
 },e=>{
  if(!result||previewData)return
  const b=canvas.getBoundingClientRect()
- const found=hits.findLast(h=>ctx.isPointInPath(h.path,(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height))
- selectPiece(found?result.net.which[found.i]:-1)
+ const x=Math.floor((e.clientX-b.left)*surface.width/b.width),y=Math.floor((e.clientY-b.top)*surface.height/b.height)
+ const id=x>=0&&x<surface.width&&y>=0&&y<surface.height?hits?.[y*surface.width+x]:-1
+ selectPiece(id>=0?result.net.which[id]:-1)
 })
 
 </script>
@@ -1339,8 +1504,8 @@ function run(data={}){
  if(!data.buf&&!data.sample){
   for(let id of data.preview?['target']:['height','width','target'])if(!$(id).disabled&&(!$(id).value||!$(id).reportValidity())){$(id).focus();return}
  }
- setBusy(true,data.preview?'Simplifying model…':data.buf?'Reading STL…':'Unfolding model…')
- work.postMessage({...data,opts:data.sample||data.buf?{width:210,height:297,dimension:140,mode:$('method').value,tab:5,numbers:true}:settings(),target:+$('target').value},data.buf?[data.buf]:[])
+ setBusy(true,data.preview?'Simplifying model…':data.buf?'Analysing surfaces and building the first pattern…':'Unfolding model…')
+ work.postMessage({...data,hasSource:!!sourceMesh,opts:data.sample||data.buf?{width:210,height:297,dimension:140,mode:$('method').value,tab:5,numbers:true}:settings(),target:+$('target').value},data.buf?[data.buf]:[])
 }
 async function sample(){
  if(loading)return
@@ -1354,7 +1519,8 @@ work.onerror=e=>fail(e.message||'The modelling engine stopped. Try reloading the
 work.onmessage=({data})=>{
  if(data.error){fail(data.error);return}
  if(data.preview){
-  selected=-1;previewData=data;showBase=false
+  if(data.base)sourceMesh=data.base
+  data.base=sourceMesh;selected=-1;previewData=data;showBase=false
   if($('pattern').classList.contains('full'))$('pattern').querySelector('.expand').click()
   setBusy(false);showPage();updateCompare()
   if(matchMedia('(max-width:760px)').matches)$('model').scrollIntoView({block:'center'})
@@ -1365,8 +1531,11 @@ work.onmessage=({data})=>{
  result=data
  const {mesh,count,available,target,opts,net}=result
  if(pending){
+  sourceMesh=null
+  $('method').value=opts.mode
+  $('shellOption').disabled=$('shellOption').hidden=!data.hasShell
   $('filename').textContent=pending.name;$('sample').hidden=!pending.demo
-  $('range').max=$('target').max=Math.min(2000,available)
+  $('range').max=$('target').max=Math.min(4000,available)
   $('range').min=$('target').min=Math.min(available,4)
   $('paper').value=opts.width+','+opts.height
   $('heightLabel').textContent=bounds(mesh.v).size[2]?'Model height':'Longest dimension'
@@ -1378,6 +1547,8 @@ work.onmessage=({data})=>{
  updateRange()
  $('stats').innerHTML=[['mesh',mesh.f.length,'face'],['layers',net.groupPages.length,'piece'],['page',net.pages.length,'page']].map(([i,n,name])=>'<span><i>'+icon(i)+'</i>'+num(n)+' '+name+(n===1?'':'s')+'</span>').join('')
  const issues=[]
+ if(opts.mode==='shell')issues.push('Outer shell removed the inner lining. The rim is intentionally open. Check the edge and crest shapes against the original before cutting.')
+ if(data.repaired)issues.push('Foldform rebuilt a contact seam where surfaces overlapped. Compare the repaired area with the original in Preview. Papercraft and Keep detail use the unrepaired mesh.')
  if(net.bad)issues.push(net.bad+' non-manifold or inconsistent edges were left as cuts. Repair the source mesh before assembly.')
  if(net.open)issues.push(net.open+' open edges form unpaired boundaries.')
  if(net.missing)issues.push('Use a paper strip behind '+(net.missing===1?'one seam':'these '+net.missing+' seams')+' where a tab would overlap.'+(opts.numbers?' Match edge '+(net.missing===1?'number ':'numbers ')+net.missingIds.join(', ')+'.':''))
@@ -1391,11 +1562,19 @@ work.onmessage=({data})=>{
   for(let note of issues){let p=document.createElement('p');p.textContent=note;body.append(p)}
   modal('Print notes',body)
  }
- dirty=false;page=0;selected=-1
+ dirty=false;page=0;selected=-1;$('patternTitle').textContent='2D Pattern'
  $('state').classList.remove('changed');$('state').lastElementChild.textContent='Ready'
  setZoom(true,1);showPage();draw();setBusy(false)
 }
+$('shellHint').onclick=()=>{
+ if(!result?.hasShell||loading)return
+ $('method').value='shell';change.call($('method'));run({preview:true})
+}
 function updateRange(){
+ const shell=$('method').value==='shell'
+ $('shellHint').hidden=!result.hasShell||shell
+ $('shellInfo').hidden=!shell
+ $('shellHint').title='Preview without the inner lining ('+num(result.removed||0)+' faces). Check the rim before unfolding.'
  const r=$('range'),max=+r.max,min=+r.min
  r.style.setProperty('--progress',((r.value-min)/(max-min||1))*100+'%')
  const view=previewData||result
@@ -1432,11 +1611,12 @@ function change(){
  updateRange()
  dirty=+result.target!==+$('target').value||JSON.stringify(settings())!==JSON.stringify(result.opts)
  $('svgExport').disabled=$('export').disabled=loading||dirty||!!previewData
+ $('patternTitle').textContent=previewData||dirty?'Last unfold':'2D Pattern'
  $('state').classList.toggle('changed',dirty);$('state').lastElementChild.textContent=previewData?'Preview only':dirty?'Unfold to update':'Ready'
 }
 function updateCompare(){
  $('compare').hidden=false
- $('sourceView').textContent=(result.count===result.available?'Original':'Base')+' · '+num(previewData.base.f.length)
+ $('sourceView').textContent='Original'+' · '+num(previewData.base.f.length)
  $('previewView').textContent='Preview · '+num(previewData.mesh.f.length)
  $('sourceView').classList.toggle('active',showBase)
  $('previewView').classList.toggle('active',!showBase)
